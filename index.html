@@ -1058,6 +1058,7 @@
             <div class="quote-actions">
               <button class="btn btn-ghost btn-sm" data-action="edit" data-id="${q.id}">Editar</button>
               <button class="btn btn-ghost btn-sm" data-action="print" data-id="${q.id}">Gerar orçamento p/ cliente</button>
+              <button class="btn btn-primary btn-sm" data-action="proposta" data-id="${q.id}">Gerar proposta (3 cotações)</button>
               <button class="btn btn-danger btn-sm" data-action="delete" data-id="${q.id}">Excluir</button>
             </div>
           </div>
@@ -1129,6 +1130,8 @@
     document.getElementById('fClient').value = q.client;
     document.getElementById('fDate').value = q.date || todayISO();
     document.getElementById('fStatus').value = q.status || 'espera';
+    if(q.cidade) document.getElementById('fCidade').value = q.cidade;
+    if(q.telhado) document.getElementById('fTelhado').value = q.telhado;
     document.getElementById('fPanelsQty').value = q.panelsQty;
     document.getElementById('fLabor').value = (q.laborOverride !== null && q.laborOverride !== undefined) ? q.laborOverride : laborFor(q.panelsQty).value;
     document.getElementById('fPanelWatt').value = q.panelWatt;
@@ -1164,6 +1167,8 @@
       client: document.getElementById('fClient').value.trim(),
       date: document.getElementById('fDate').value,
       status: document.getElementById('fStatus').value,
+      cidade: document.getElementById('fCidade').value.trim(),
+      telhado: document.getElementById('fTelhado').value,
       panelsQty, panelWatt,
       invType: document.getElementById('fInvType').value,
       invModel: document.getElementById('fInvModel').value.trim(),
@@ -1307,6 +1312,14 @@
     const printTarget = e.target.closest('[data-action="print"]');
     const editTarget = e.target.closest('[data-action="edit"]');
     const statusTarget = e.target.closest('[data-action="status"]');
+    const propostaTarget = e.target.closest('[data-action="proposta"]');
+    if(propostaTarget){
+      e.stopPropagation();
+      // Usa os dados do orçamento salvo (cliente, painéis, cidade, telhado) e dispara a cotação
+      loadQuoteIntoForm(propostaTarget.dataset.id);
+      document.getElementById('gerarPropostaBtn').click();
+      return;
+    }
     if(statusTarget){
       e.stopPropagation();
       const q = quotes.find(x => x.id === statusTarget.dataset.id);
