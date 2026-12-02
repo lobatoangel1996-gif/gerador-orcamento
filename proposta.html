@@ -180,6 +180,16 @@ p{margin:0}
 .next .val{font-size:13px;color:var(--mute);margin-top:14px}
 footer{background:#fff;border-top:1px solid var(--line);text-align:center;padding:36px 16px;color:var(--mute);font-size:13px}
 footer img{height:40px;width:auto;margin:0 auto 12px}
+ .benef{grid-column:1/-1;border-top:1px solid var(--line);padding-top:26px;margin-top:6px}
+.benef[hidden]{display:none}
+.benef h3{font-size:clamp(22px,2.6vw,28px)}
+.benef .why2{color:var(--mute);margin-top:8px;max-width:60ch}
+.bgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}
+.bgrid div{background:var(--bg);border-radius:18px;padding:16px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start}
+.bgrid svg{width:44px;height:44px;padding:10px;border-radius:50%;background:#fde9de;stroke:var(--or);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bgrid b{display:block;font-size:16px}
+.bgrid span{color:var(--mute);font-size:14px}
+@media(max-width:820px){.bgrid{grid-template-columns:minmax(0,1fr)}}
 @media(min-width:1000px){
  #pkTrack{justify-content:center;overflow:visible}
  .pk{flex:1 1 0}
@@ -280,6 +290,18 @@ footer img{height:40px;width:auto;margin:0 auto 12px}
     <div>
       <div class="legend"><span><i style="background:var(--or)"></i>Economia acumulada</span><span><i style="background:var(--navy)"></i>Investimento</span></div>
       <div class="fig"><svg id="svgAc" role="img" aria-label="Economia acumulada em 25 anos"></svg></div>
+    </div>
+    <div class="benef" id="benef" hidden>
+      <h3>O que a bateria entrega além da economia<span class="dot">.</span></h3>
+      <p class="why2" id="benefTxt"></p>
+      <div class="bgrid">
+        <div><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><p><b>Energia mesmo em apagões</b><span>Quando a rede cai, a casa continua ligada. A troca acontece em frações de segundo.</span></p></div>
+        <div><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M10 8h4M10 12h4M10 16h4"/></svg><p><b>Energia quando precisar</b><span>Guarda a energia do sol e usa à noite.</span></p></div>
+        <div><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><p><b>Proteção para equipamentos</b><span>Menos risco com quedas e oscilações da rede.</span></p></div>
+        <div><svg viewBox="0 0 24 24"><path d="M4 6h10M4 12h16M4 18h7"/><circle cx="17" cy="6" r="2"/><circle cx="14" cy="18" r="2"/></svg><p><b>Mais controle</b><span>Acompanhe e priorize o uso da energia pelo app.</span></p></div>
+        <div><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6M21 9l-5 6"/></svg><p><b>Sem barulho e sem combustível</b><span>Diferente de um gerador: nada de fumaça, óleo ou abastecimento.</span></p></div>
+        <div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><p><b>Mais autonomia</b><span>Menos dependência da distribuidora no dia a dia.</span></p></div>
+      </div>
     </div>
   </div>
 </section>
@@ -393,7 +415,7 @@ function renderDiag(){
 document.getElementById('gera').textContent=num(geraMedia);
 document.getElementById('eco').textContent=brl(ecoMes);
 document.getElementById('contaSol').textContent=brl(comMedio);
-function renderPb(){document.getElementById('pb').textContent=anos(Math.min(...PK.map(p=>payback(p.preco,anP(p)))))}
+function renderPb(){const sol=PK.filter(p=>!p.bat);const base=sol.length?sol:PK;document.getElementById('pb').textContent=anos(Math.min(...base.map(p=>payback(p.preco,anP(p)))))}
 
 // ---- logos ----
 const LG=[['p-avt.png','AVT'],['p-fortlev.png','Fortlev Solar'],['p-belenergy.png','BelEnergy'],['p-dynamis.png','Dynamis']];
@@ -466,6 +488,8 @@ function renderConta(){
     '10f':`Sem o sistema, seriam ${brl(Math.round(semH/100)*100)} em 10 anos. Com ele, ${brl(sum(10))} ficam no seu bolso.`
   }[diag];
   document.getElementById('ys').textContent=txt;
+  const temBat=!!p.bat,bx=document.getElementById('benef');bx.hidden=!temBat;
+  if(temBat){const sol=PK.find(x=>!x.bat);document.getElementById('benefTxt').textContent=sol?`O retorno deste pacote é de ${anos(pb)}, contra ${anos(payback(sol.preco,anP(sol)))} do ${sol.nome}. A diferença está no que a bateria entrega e não aparece na conta de luz:`:`O retorno é mais longo que o de um sistema sem bateria, porque parte do investimento vai para o que não aparece na conta de luz:`}
   const first={'12m':['Economia no 1º ano',sum(1)],'5p':['Economia em 5 anos',sum(5)],'10f':['Economia em 10 anos',sum(10)]}[diag];
   const third=diag==='10f'?['Economia acum. 15 anos',sum(15)]:['Economia em 10 anos',sum(10)];
   document.getElementById('st4').innerHTML=[
