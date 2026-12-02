@@ -49,6 +49,23 @@ Extraia os dados e responda SOMENTE com um JSON, sem texto em volta, neste forma
  "debitos_em_aberto": [{"data": "AAAA-MM-DD" ou texto, "valor": número}] (quadro de débitos anteriores/mais antigos não pagos; lista vazia se não houver),
  "saldo_creditos_kwh": número ou null (saldo de créditos de energia informado pela distribuidora),
  "aviso": texto curto em português ou null (campos ambíguos, conta de outro titular, mais de um posto tarifário)}
+Não invente números: se não estiver legível ou não existir, use null.`,
+  historico: `A imagem/documento é uma conta de energia elétrica de uma distribuidora brasileira (ex.: CPFL, Elektro, Enel), de um cliente que AINDA NÃO tem energia solar. Vamos montar uma proposta de energia solar a partir dela.
+Responda SOMENTE com um JSON, sem texto em volta, neste formato (números com ponto decimal):
+{"titular": texto ou null,
+ "cidade": texto ou null (cidade do endereço da unidade consumidora, ex.: "Itu"),
+ "uf": texto ou null (sigla do estado),
+ "mes_referencia": "AAAA-MM" ou null,
+ "tipo_ligacao": "monofasico" | "bifasico" | "trifasico" | null,
+ "historico": [{"mes": "AAAA-MM", "kwh": número}] (o quadro/gráfico de HISTÓRICO DE CONSUMO da conta, normalmente os últimos 12 ou 13 meses; inclua o mês de referência; um item por mês, em ordem do mais antigo para o mais recente; leia os números escritos; se só houver gráfico sem números, estime pela altura das barras),
+ "historico_estimado_pela_altura": true | false,
+ "consumo_mes_kwh": número ou null (consumo faturado do mês de referência),
+ "tarifa_tusd_com_tributos": número ou null (R$/kWh, coluna "Tarifa com tributos" da linha de consumo TUSD),
+ "tarifa_te_com_tributos": número ou null (R$/kWh, coluna "Tarifa com tributos" da linha de consumo TE),
+ "tarifa_total_com_tributos": número ou null (R$/kWh total com tributos, se a conta mostrar um valor único em vez de TUSD e TE separados),
+ "iluminacao_publica": número ou null (CIP / COSIP / contribuição de iluminação pública, em R$),
+ "valor_total": número ou null (total a pagar do mês),
+ "aviso": texto curto em português ou null (histórico ilegível, conta de quem já tem solar, posto tarifário horário etc.)}
 Não invente números: se não estiver legível ou não existir, use null.`
 };
 

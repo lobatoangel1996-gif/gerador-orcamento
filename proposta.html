@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seu estudo solar | Solsempre</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE proposta de venda direta, poucas palavras, números grandes
+   IDEA a estrutura do estudo técnico da referência, com a marca Solsempre
+   PICTURE topo escuro com a foto da casa ao entardecer e o preço enorme; depois o cartão escuro de produção
+   COLOUR creme-claro de fundo, azul-marinho Solsempre nos blocos escuros, laranja da marca nos destaques
+   TYPE Inter 800/900 nos números e títulos, Inter no texto
+   LAYOUT coluna central, cartões arredondados, carrosséis para deslizar no celular */
+:root{color-scheme:light;--bg:#fbf8f4;--card:#fff;--ink:#0d1433;--mute:#667085;--line:#ece7e0;--or:#f26424;--or2:#f7941d;--grad:linear-gradient(90deg,#f26424,#f7941d);--navy:#0d1433;--navy2:#141c40;--green:#16a34a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.025em;line-height:1.08;text-wrap:balance}
+p{margin:0}
+.sec{padding:72px max(5vw,16px)}
+.in,.in2{max-width:1080px;margin:0 auto}
+.c{text-align:center}
+.h2{font-size:clamp(30px,4.4vw,44px)}
+.sub{color:var(--mute);font-size:17px;max-width:46ch;margin:12px auto 0}
+.dot{color:var(--or)}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--or);background:#fff1e8;border:1px solid #fbd3bb;border-radius:99px;padding:7px 14px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.btn{appearance:none;border:0;border-radius:99px;padding:14px 24px;min-height:48px;font:800 15px Inter,sans-serif;letter-spacing:.04em;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:focus-visible,select:focus-visible,.tabs button:focus-visible,.proto button:focus-visible{outline:3px solid var(--or2);outline-offset:2px}
+.b-or{background:var(--grad);color:#fff}
+.b-navy{background:var(--navy);color:#fff}
+.b-wa{background:#22c55e;color:#fff;width:100%;font-size:17px;letter-spacing:0;border-radius:16px;min-height:58px}
+/* barra do protótipo */
+.proto[hidden]{display:none}
+.proto{background:#fff1e8;color:#8a3b0f;font-size:13px;padding:8px max(5vw,16px);display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+.proto button{border:1px solid #f3b892;background:#fff;color:#8a3b0f;font:600 13px Inter,sans-serif;border-radius:99px;padding:7px 12px;min-height:36px;cursor:pointer}
+.proto button[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#fff}
+/* cabeçalho */
+.top{position:sticky;top:0;z-index:20;background:#fffffff0;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px max(5vw,16px)}
+.top img{height:34px;width:auto}
+.top .id{margin-left:auto;font-size:13px;color:var(--mute);font-family:ui-monospace,Menlo,monospace}
+.top .btn{padding:10px 18px;min-height:42px;font-size:13px}
+/* topo */
+.price{display:flex;align-items:flex-start;justify-content:center;gap:6px;margin-top:10px;font-weight:900;letter-spacing:-.045em;line-height:.95;white-space:nowrap}
+.price small{font-size:clamp(20px,2.4vw,28px);opacity:.6;margin-top:.35em;letter-spacing:0;font-weight:700}
+.price span{font-size:clamp(60px,10vw,112px)}
+.hero{position:relative;min-height:min(calc(100svh - 64px),860px);display:grid;place-items:center;text-align:center;color:#fff;overflow:hidden;background:#f26424}
+.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:68% center;filter:contrast(.85) brightness(1.04) saturate(.9)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(170deg,#f7941d9e 0%,#f2642499 55%,#d9531aa8 100%)}
+.hero::before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse at center,#c2410c33 0%,#c2410c00 70%)}
+.hero .in{position:relative;z-index:2;padding:48px 16px}
+.hero .txt{max-width:640px;margin:0 auto}
+.hero .logo{height:clamp(44px,6vh,56px);width:auto;margin:0 auto}
+.hero .loc{font-size:13px;color:#fff;margin-top:10px;font-family:ui-monospace,Menlo,monospace}
+.hero .hi{font-size:clamp(22px,3vw,30px);font-weight:500;line-height:1.3;margin:clamp(24px,5vh,44px) auto 0;max-width:22ch;text-shadow:0 1px 14px #7a2a0699}
+.hero .hi b{font-weight:800}
+.hero .lbl{margin-top:clamp(22px,4.5vh,40px);font-size:13px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:#fff4d6}
+.hero .price{text-shadow:0 4px 28px #7a2a0680}
+.hero .loc,.hero .lbl,.hero .pitch{text-shadow:0 1px 10px #7a2a0699}
+.hero .price small{opacity:.8}
+.hero .price span{font-size:clamp(60px,10vw,112px)}
+.hero .pitch{margin-top:clamp(16px,3vh,26px);color:#ffffffde;font-size:17px}
+.hero .btn{margin-top:clamp(20px,4vh,32px);background:#fff;color:#c2410c}
+.hero[data-v=esc]>img{filter:grayscale(.15) brightness(.95)}
+.hero[data-v=esc]::after{background:#1b1d24b8}
+.hero[data-v=esc]::before{background:none}
+.hero[data-v=esc] .lbl{color:var(--or2)}
+.hero[data-v=esc] .btn{background:transparent;color:#fff;border:1.5px solid #ffffff73}
+/* diagnóstico */
+.diag .num{font-size:clamp(52px,9vw,92px);font-weight:900;letter-spacing:-.045em;line-height:1;margin-top:20px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+.diag .lead{font-size:clamp(20px,2.6vw,26px);font-weight:800;letter-spacing:-.02em;max-width:26ch;margin:14px auto 0;line-height:1.25}
+.diag .note{font-size:13px;color:var(--mute);margin-top:8px}
+.prod{max-width:640px;margin:40px auto 0;background:radial-gradient(ellipse at top,#22306a 0%,var(--navy) 65%);color:#fff;border-radius:32px;overflow:hidden;box-shadow:0 30px 60px #0d143340}
+.prod .top2{padding:34px 20px 30px}
+.prod .eyebrow{color:var(--or2)}
+.prod .big{display:flex;align-items:baseline;justify-content:center;gap:8px;margin-top:8px;font-weight:900;letter-spacing:-.045em;white-space:nowrap}
+.prod .big b{font-size:clamp(64px,11vw,96px);line-height:1}
+.prod .big span{font-size:22px;font-weight:600;opacity:.75;letter-spacing:0}
+.prod .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #ffffff1f}
+.prod .row3 div{padding:20px 8px;text-align:center}
+.prod .row3 div+div{border-left:1px solid #ffffff1f}
+.prod .row3 b{display:block;font-size:clamp(18px,2.6vw,24px);font-weight:800;white-space:nowrap}
+.prod .row3 small{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#ffffff99}
+.prod .row3 small.g{color:#4ade80}
+/* carrossel */
+.carhead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.arrows{display:flex;gap:10px}
+.arrows button{width:48px;height:48px;border-radius:50%;border:0;background:#fff;box-shadow:0 6px 18px #0d14331f;font-size:20px;cursor:pointer;color:var(--ink)}
+.track{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:26px 2px 12px;scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
+.obra{flex:0 0 min(80%,340px);scroll-snap-align:start;aspect-ratio:4/5;border-radius:28px;position:relative;overflow:hidden;background:linear-gradient(160deg,#e9e2d8,#d6cdc0);display:flex;flex-direction:column;justify-content:flex-end;padding:20px;color:#fff}
+.obra::before{content:"Foto real da obra";position:absolute;top:50%;left:0;right:0;text-align:center;color:#8f8474;font-weight:600;font-size:14px;transform:translateY(-50%)}
+.obra::after{content:"";position:absolute;inset:auto 0 0 0;height:55%;background:linear-gradient(180deg,#0d143300,#0d1433d9)}
+.obra *{position:relative;z-index:1}
+.obra>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.obra:has(img)::before{content:none}
+.obra .pill{align-self:flex-start;background:#ffffff26;backdrop-filter:blur(6px);border-radius:99px;padding:6px 12px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.obra h3{font-size:22px;line-height:1.1;text-transform:uppercase;margin-top:12px}
+.obra p{font-size:13px;opacity:.85;text-transform:uppercase;letter-spacing:.06em}
+/* logos */
+.marq{overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);margin-top:22px}
+.marq .rail{display:flex;gap:14px;width:max-content;animation:mq 26s linear infinite}
+.marq .lg{width:190px;height:92px;background:#fff;border-radius:20px;display:grid;place-items:center;padding:16px 22px;box-shadow:0 4px 14px #0d143312}
+.marq img{max-height:56px;width:auto;object-fit:contain}
+@keyframes mq{to{transform:translateX(-50%)}}
+/* pacotes */
+.swipe{margin-top:22px;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.swipe b{display:block;color:var(--or);font-size:22px;letter-spacing:0}
+.pk{flex:0 0 min(86%,340px);scroll-snap-align:center;background:#fff;border-radius:32px;border:2px solid var(--line);padding:30px 20px 22px;position:relative;display:flex;flex-direction:column;gap:16px}
+.pk.rec{border-color:var(--or);box-shadow:0 20px 50px #f2642426}
+.pk .rib{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--grad);color:#fff;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;padding:6px 14px;border-radius:99px;white-space:nowrap}
+.pk .nm{text-align:center;font-size:24px;font-weight:900;letter-spacing:.02em;text-transform:uppercase}
+.pk .price{color:var(--ink);margin-top:0}
+.pk .price span{font-size:46px}
+.pk .price small{font-size:20px}
+.pk .av{text-align:center;font-size:13px;color:var(--mute);margin-top:-10px}
+.ck{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-weight:600}
+.ck li{display:flex;gap:10px;align-items:flex-start}
+.ck li::before{content:"✓";flex:none;width:22px;height:22px;border-radius:50%;background:var(--grad);color:#fff;font-size:13px;font-weight:900;display:grid;place-items:center;margin-top:1px}
+.pk .box{border:1.5px dashed #f3b892;border-radius:16px;padding:12px 14px;font-size:14px;font-weight:600;display:flex;gap:10px}
+.pk .box::before{content:"+";color:var(--or);font-weight:900;font-size:18px;line-height:1}
+.ft{background:var(--bg);border-radius:18px;padding:14px}
+.ft h4{margin:0 0 10px;font-size:17px}
+.ft h4 small{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-weight:700;margin-top:2px}
+.ft .kv{display:flex;justify-content:space-between;gap:10px;background:#fff;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:6px}
+.ft .kv span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-weight:700;align-self:center}
+.ft .kv b{white-space:nowrap}
+.ft .kv b.o{color:var(--or)}
+.gar{border:1px solid var(--line);border-radius:18px;padding:14px}
+.gar .eyebrow{display:block;margin-bottom:10px}
+.gar ul{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:14px}
+.gar li::before{content:"✓ ";color:var(--or);font-weight:900}
+.pk .btn{width:100%;border:2px solid var(--line);background:#fff;color:var(--ink);margin-top:auto}
+.pk .btn.on{background:var(--grad);border-color:transparent;color:#fff}
+/* matemática */
+.mcard{background:#fff;border-radius:32px;padding:clamp(24px,4vw,48px);box-shadow:0 20px 50px #0d143314;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:36px;align-items:center}
+.mcard .ys{color:var(--or);font-weight:800;font-size:19px;margin-top:14px;line-height:1.35}
+.mcard p.t{color:var(--mute);margin-top:12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:18px;padding:4px;margin-top:20px;max-width:360px}
+.seg button{border:0;background:transparent;font:700 15px Inter,sans-serif;padding:10px 12px;border-radius:14px;min-height:56px;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;align-items:center;line-height:1.2}
+.seg button small{font-size:12px;font-weight:500;opacity:.7;margin-top:2px}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.st4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 18px;margin-top:26px}
+.st4 small{display:block;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.st4 b{display:block;font-size:clamp(22px,2.6vw,28px);font-weight:800;letter-spacing:-.02em;margin-top:4px;white-space:nowrap}
+.st4 b.g{color:var(--green)}
+.bar{height:6px;border-radius:3px;background:var(--bg);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--grad);border-radius:3px}
+.fig{position:relative;min-height:340px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;gap:16px;justify-content:flex-end;font-size:13px;color:var(--mute);margin-bottom:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+/* pagamento */
+.paycard{max-width:560px;margin:34px auto 0;background:#fff;border-radius:32px;padding:22px;box-shadow:0 20px 50px #0d143314;border-top:4px solid var(--or)}
+.selbox{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.selbox label{display:block;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.selbox select{width:100%;margin-top:8px;border:1.5px solid #f3b892;border-radius:12px;padding:11px 12px;font:800 17px Inter,sans-serif;color:var(--or);background:#fff;min-height:48px}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:20px;border-bottom:2px solid var(--line)}
+.tabs button{border:0;background:none;padding:14px 4px;font:800 16px Inter,sans-serif;color:#b0b4c0;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;min-height:48px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--or)}
+.pv{padding:22px 4px 6px}
+.pv .eyebrow{display:block}
+.pv .price{justify-content:flex-start;color:var(--ink)}
+.pv .price span{font-size:clamp(46px,8vw,60px)}
+.pv .okline{color:var(--green);font-weight:700;font-size:14px;margin-top:8px}
+.pv select{margin-top:14px;width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;font:600 16px Inter,sans-serif;min-height:48px;background:#fff;color:var(--ink)}
+.cmp{margin-top:16px;display:grid;gap:10px}
+.cmp div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:14px;align-items:center}
+.cmp .bar{grid-column:1/-1;margin:0;height:10px}
+.cmp .bar.w i{background:var(--navy)}
+.why{background:#fff7f1;border:1px solid #fbe0cf;border-radius:18px;padding:16px;margin-top:18px;font-size:14px;color:#4b5263}
+.why b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+/* próximo passo */
+.next{max-width:560px;margin:0 auto;background:#fff;border-radius:32px;padding:34px 24px;box-shadow:0 20px 50px #0d143314;text-align:center}
+.next p{color:var(--mute);margin:10px auto 24px;max-width:36ch}
+.next .val{font-size:13px;color:var(--mute);margin-top:14px}
+footer{background:#fff;border-top:1px solid var(--line);text-align:center;padding:36px 16px;color:var(--mute);font-size:13px}
+footer img{height:40px;width:auto;margin:0 auto 12px}
+@media(min-width:1000px){
+ #pkTrack{justify-content:center;overflow:visible}
+ .pk{flex:1 1 0}
+ #pkArrows,.swipe{display:none}
+}
+@media(max-width:820px){
+ .mcard{grid-template-columns:minmax(0,1fr)}
+ .sec{padding:56px max(5vw,16px)}
+}
+@media(max-width:600px){.top .id{display:none}.top img{height:30px}.prod .row3 b{font-size:18px}.fig{min-height:280px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.marq .rail{animation:none}}
+</style>
+</head>
+<body>
+
+<div id="loading" style="position:fixed;inset:0;z-index:50;background:#fff;display:grid;place-items:center;font:600 16px Inter,sans-serif;color:#667085"><div style="text-align:center"><img src="/proposta-assets/logo.png" alt="Solsempre" style="height:44px;margin:0 auto 14px">Carregando o seu estudo…</div></div>
+
+<header class="top">
+  <img src="/proposta-assets/logo.png" alt="Solsempre Eficiência Energética" width="148" height="38">
+  <span class="id">ID: #000001</span>
+  <a class="btn b-or" id="topAprova" href="https://wa.me/5511987670546">APROVAR AGORA</a>
+</header>
+
+<section class="hero" data-v="esc">
+  <img src="/proposta-assets/hero.jpg" alt="Casa com painéis solares e bateria ao entardecer" width="1557" height="876">
+  <div class="in"><div class="in2"><div class="txt">
+    <img class="logo" src="/proposta-assets/logo-branco.png" alt="Solsempre Eficiência Energética" width="588" height="151">
+    <div class="loc">Itu · (11) 98767-0546</div>
+    <p class="hi"><b id="nome"></b>, preparamos o seu projeto solar.</p>
+    <div class="lbl">Investimento a partir de</div>
+    <div class="price"><small>R$</small><span id="hprice"></span></div>
+    <p class="pitch">Em poucos minutos, você vê quanto vai economizar.</p>
+    <a class="btn b-navy" href="#diag">VER PROJETO ↓</a>
+  </div></div></div>
+</section>
+
+<section class="sec diag c" id="diag">
+  <div class="in">
+    <span class="tag">☀ Seu diagnóstico solar</span>
+    <div class="num" id="dv"></div>
+    <p class="lead" id="dk"></p>
+    <p class="note" id="dnote"></p>
+    <p class="sub">Abaixo está o sistema que muda essa conta.</p>
+    <div class="prod">
+      <div class="top2">
+        <div class="eyebrow">⚡ Geração média mensal</div>
+        <div class="big"><b id="gera"></b><span>kWh</span></div>
+      </div>
+      <div class="row3">
+        <div><b id="eco"></b><small class="g">Economia/mês</small></div>
+        <div><b id="pb"></b><small>Retorno</small></div>
+        <div><b id="contaSol"></b><small>Conta com solar</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" style="padding-top:0">
+  <div class="in">
+    <div class="carhead">
+      <h2 class="h2">Registro de<br>instalações<span class="dot">.</span></h2>
+      <div class="arrows"><button data-t="obras" data-d="-1" aria-label="Obra anterior">←</button><button data-t="obras" data-d="1" aria-label="Próxima obra">→</button></div>
+    </div>
+    <div class="track" id="obras">
+      <div class="obra"><img src="/proposta-assets/obra-severino.jpg" alt="Residência com energia solar Solsempre" width="720" height="900"><span class="pill">Residencial</span><h3>Residência</h3><p>Itu/SP</p></div>
+      <div class="obra"><img src="/proposta-assets/obra-nissan.jpg" alt="Nissan Itu com energia solar Solsempre" width="720" height="900"><span class="pill">Comercial</span><h3>Nissan Itu</h3><p>Itu/SP</p></div>
+      <div class="obra"><img src="/proposta-assets/obra-fabio.jpg" alt="Residência com piscina com energia solar Solsempre" width="720" height="900"><span class="pill">Residencial</span><h3>Residência com piscina</h3><p>Ampliação de sistema</p></div>
+      <div class="obra"><img src="/proposta-assets/obra-fabrispuma.jpg" alt="Fabrispuma com energia solar Solsempre" width="720" height="900"><span class="pill">Comercial</span><h3>Fabrispuma</h3><p>Vinhedo/SP</p></div>
+      <div class="obra"><img src="/proposta-assets/obra-luciano.jpg" alt="Residência com energia solar Solsempre" width="720" height="900"><span class="pill">Residencial</span><h3>Residência</h3><p>Telhado colonial</p></div>
+      <div class="obra"><img src="/proposta-assets/obra-fiat.jpg" alt="Applauso Fiat com energia solar Solsempre" width="720" height="900"><span class="pill">Comercial</span><h3>Applauso Fiat</h3><p>Tatuí/SP</p></div>
+      <div class="obra"><img src="/proposta-assets/obra-gustavo.jpg" alt="Residência com energia solar Solsempre" width="720" height="900"><span class="pill">Residencial</span><h3>Residência</h3><p>Ampliação de sistema</p></div>
+      <div class="obra"><img src="/proposta-assets/obra-iks.jpg" alt="Usina Solar IKS com energia solar Solsempre" width="720" height="900"><span class="pill">Usina</span><h3>Usina Solar IKS</h3><p>Usina de investimento</p></div>
+    </div>
+    <p class="c eyebrow" style="margin-top:40px">Tecnologia dos nossos parceiros</p>
+    <div class="marq"><div class="rail" id="rail"></div></div>
+  </div>
+</section>
+
+<section class="sec c" id="pacotes" style="padding-top:24px">
+  <div class="in">
+    <h2 class="h2">Escolha o seu projeto<span class="dot">.</span></h2>
+    <p class="sub">Mesmos painéis, mesma geração. Muda o inversor e o que ele entrega.</p>
+    <div class="swipe"><b>→</b>Deslize para comparar opções</div>
+    <div class="track" id="pkTrack" style="text-align:left;padding-top:34px"></div>
+    <div class="arrows" id="pkArrows" style="justify-content:center"><button data-t="pkTrack" data-d="-1" aria-label="Pacote anterior">←</button><button data-t="pkTrack" data-d="1" aria-label="Próximo pacote">→</button></div>
+  </div>
+</section>
+
+<section class="sec" id="conta" style="padding-top:24px">
+  <div class="in mcard">
+    <div>
+      <h2 class="h2">Matemática,<br>não mágica<span class="dot">.</span></h2>
+      <p class="ys" id="ys"></p>
+      <p class="t">Conta feita com a radiação solar da sua cidade, as tarifas da distribuidora e o Fio B da Lei 14.300.</p>
+      <div class="seg" role="group" aria-label="Cenário de reajuste"><button id="scC" aria-pressed="true"><b>Conservador</b><small>reajuste 4% a.a.</small></button><button id="scR" aria-pressed="false"><b>Realista</b><small>reajuste 7% a.a.</small></button></div>
+      <div class="st4" id="st4"></div>
+    </div>
+    <div>
+      <div class="legend"><span><i style="background:var(--or)"></i>Economia acumulada</span><span><i style="background:var(--navy)"></i>Investimento</span></div>
+      <div class="fig"><svg id="svgAc" role="img" aria-label="Economia acumulada em 25 anos"></svg></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec c" id="pagamento" style="padding-top:24px">
+  <div class="in">
+    <h2 class="h2">Última pergunta: à vista<br>ou parcelado<span class="dot">?</span></h2>
+    <p class="sub">Aprovando agora, reservamos os equipamentos e congelamos o preço.</p>
+    <div class="paycard" style="text-align:left">
+      <div class="selbox"><label for="selPk">Simulando o investimento para o pacote</label><select id="selPk"></select></div>
+      <div class="tabs" role="tablist">
+        <button role="tab" data-m="vista" aria-selected="true">À vista</button>
+        <button role="tab" data-m="cartao" aria-selected="false">Cartão</button>
+        <button role="tab" data-m="fin" aria-selected="false">Financ.</button>
+      </div>
+      <div class="pv" id="pv"></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" style="padding-top:24px" id="aceite">
+  <div class="next">
+    <h2 class="h2" style="font-size:30px">Próximo passo<span class="dot">.</span></h2>
+    <p>Ao clicar, você fala direto com o José no WhatsApp para agendar a visita técnica e formalizar o contrato.</p>
+    <a class="btn b-wa" id="wa" href="https://wa.me/5511987670546">Falar com o José</a>
+    <div class="val">Preço garantido até <b id="validade"></b></div>
+  </div>
+</section>
+
+<footer>
+  <img src="/proposta-assets/logo.png" alt="Solsempre Eficiência Energética" width="148" height="38">
+  © 2026 Solsempre Eficiência Energética · Itu/SP<br>www.solsempre.com · @solsempre_
+</footer>
+
+<script>
+function start(P){
+const brl=(v,d=0)=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:d,maximumFractionDigits:d});
+const nf=(v,d=0)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const num=v=>nf(v,0);
+const OR='#f26424',NAVY='#0d1433',MUTE='#667085',LINE='#ece7e0';
+
+// ---- dados do cliente (exemplo) ----
+const MINK={monofasico:30,bifasico:50,trifasico:100};
+const vd=String(P.validade||'').split('-').map(Number);
+const C={nome:P.cliente.primeiro,cons:P.consumo,T:P.tarifa,CIP:P.cip||0,minKwh:MINK[P.ligacao]||50,
+  fioB:P.fioB||0.29,simult:0.30,PR:0.78,deg:0.005,ano0:new Date().getFullYear()+1,num:P.num,validade:vd.length===3?new Date(vd[0],vd[1]-1,vd[2]):new Date()};
+const HSP=[5.4,5.5,5.0,4.6,3.9,3.7,3.9,4.7,4.9,5.3,5.5,5.6];
+const DIAS=[31,28,31,30,31,30,31,31,30,31,30,31];
+const INFO={
+ string:{itens:['Melhor custo-benefício','Monitoramento pelo app'],box:'Garantia de instalação de 1 ano',inv:'Inversor string',gInv:'10 anos'},
+ micro:{itens:['Sombra não derruba o sistema','Monitoramento painel a painel','Mais segurança no telhado'],box:'Garantia de instalação de 1 ano',inv:'Microinversores',gInv:'12 anos'},
+ hibrido:{itens:['Pronto para receber bateria','Backup em queda de energia'],box:'Bateria pode ser adicionada depois',inv:'Inversor híbrido',gInv:'10 anos'}
+};
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PK=P.pacotes.map(p=>{const i=INFO[p.tipo]||INFO.string;return {id:String(p.id),nome:esc(p.nome),preco:+p.preco,kwp:+p.kwp,rec:p.id==='equilibrado',itens:i.itens,box:i.box,inv:i.inv,invDet:p.inversor||'',gInv:i.gInv,mod:p.modulo}});
+if(!PK.some(p=>p.rec)&&PK.length)PK[Math.floor((PK.length-1)/2)].rec=true;
+const GAR=['Garantia dos módulos: 30 anos','Projeto e homologação inclusos','Estrutura em alumínio','Monitoramento pelo app','Acompanhamento pós-venda'];
+const REF=PK.find(p=>p.rec);
+let sel=REF.id,reaj=0.04,modo='vista',diag=['12m','5p','10f'].includes(P.diag)?P.diag:'12m';
+const cur=()=>PK.find(p=>p.id===sel);
+const fioPct=y=>{const a=C.ano0+y;return a<=2027?0.75:a===2028?0.9:1};
+
+function sim(anos,r,kw){kw=kw||REF.kwp;
+  let bank=0;const out=[],mes1=[];
+  for(let y=0;y<anos;y++){
+    const tf=(1+r)**y;let s=0;
+    for(let m=0;m<12;m++){
+      const gen=kw*HSP[m]*DIAS[m]*C.PR*((1-C.deg)**y);
+      const auto=Math.min(C.simult*gen,C.cons[m]);
+      bank+=gen-auto;
+      const grid=C.cons[m]-auto,comp=Math.min(grid,bank);bank-=comp;
+      const energia=(grid-comp)*C.T*tf+comp*C.fioB*tf*fioPct(y);
+      const com=Math.max(energia,C.minKwh*C.T*tf)+C.CIP,sem=C.cons[m]*C.T*tf+C.CIP;
+      s+=sem-com;if(y===0)mes1.push({sem,com,gen});
+    }
+    out.push(s);
+  }
+  return {anual:out,mes1};
+}
+const m1=sim(1,0.04).mes1;
+const pago12=m1.reduce((a,b)=>a+b.sem,0);
+const comMedio=m1.reduce((a,b)=>a+b.com,0)/12;
+const ecoMes=(pago12/12)-comMedio;
+const geraMedia=m1.reduce((a,b)=>a+b.gen,0)/12;
+function payback(preco,an){let acc=0;for(let y=0;y<an.length;y++){if(acc+an[y]>=preco)return y+(preco-acc)/an[y];acc+=an[y]}return null}
+const anos=v=>v==null?'—':nf(v,1)+' anos';
+const anP=p=>sim(25,reaj,p.kwp).anual;
+const minPk=PK.reduce((a,b)=>b.preco<a.preco?b:a);
+
+// ---- topo ----
+document.getElementById('nome').textContent=C.nome;
+document.getElementById('hprice').textContent=num(minPk.preco)+',00';
+document.getElementById('validade').textContent=C.validade.toLocaleDateString('pt-BR');
+document.querySelector('.top .id').textContent='ID: #'+C.num;
+
+// ---- diagnóstico ----
+const DIAG={
+  '12m':()=>({v:pago12,k:`${C.nome}, esse foi o seu gasto com energia nos últimos 12 meses.`,n:''}),
+  '5p':()=>({v:[0,1,2,3,4].reduce((a,k)=>a+pago12/1.06**k,0),k:`${C.nome}, esse foi o seu gasto com energia nos últimos 5 anos.`,n:'Estimativa com o consumo atual.'}),
+  '10f':()=>({v:[...Array(10).keys()].reduce((a,k)=>a+pago12*(1+reaj)**k,0),k:`${C.nome}, é isso que você vai pagar de energia nos próximos 10 anos, se nada mudar.`,n:`Projeção com reajuste de ${nf(reaj*100)}% ao ano.`})
+};
+function renderDiag(){
+  const d=DIAG[diag]();const v=diag==='12m'?d.v:Math.round(d.v/100)*100;
+  document.getElementById('dv').textContent=brl(v,2);
+  document.getElementById('dk').textContent=d.k;
+  document.getElementById('dnote').textContent=d.n;
+}
+document.getElementById('gera').textContent=num(geraMedia);
+document.getElementById('eco').textContent=brl(ecoMes);
+document.getElementById('contaSol').textContent=brl(comMedio);
+function renderPb(){document.getElementById('pb').textContent=anos(Math.min(...PK.map(p=>payback(p.preco,anP(p)))))}
+
+// ---- logos ----
+const LG=[['p-avt.png','AVT'],['p-fortlev.png','Fortlev Solar'],['p-belenergy.png','BelEnergy'],['p-dynamis.png','Dynamis']];
+const one=LG.map(([f,a])=>`<div class="lg"><img src="/proposta-assets/${f}" alt="${a}"></div>`).join('');
+document.getElementById('rail').innerHTML=one+one+one+one;
+
+// ---- carrosséis ----
+document.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=document.getElementById(b.dataset.t);t.scrollBy({left:+b.dataset.d*t.clientWidth*0.8,behavior:'smooth'})});
+
+// ---- pacotes ----
+function renderPk(){
+  document.getElementById('pkTrack').innerHTML=PK.map(p=>{const an=anP(p);return `
+  <article class="pk${p.rec?' rec':''}">
+    ${p.rec?'<span class="rib">★ Recomendado</span>':''}
+    <div class="nm">${p.nome}</div>
+    <div class="price"><small>R$</small><span>${num(p.preco)},00</span></div>
+    <div class="av">à vista</div>
+    <ul class="ck">${p.itens.map(t=>`<li>${t}</li>`).join('')}</ul>
+    <div class="box">${p.box}</div>
+    <div class="eyebrow">Ficha técnica</div>
+    ${p.mod?`<div class="ft"><h4>Placa solar<small>${esc(p.mod.nome)}${p.mod.tier1?' · Tier 1':''}</small></h4>
+      <div class="kv"><span>Quantidade</span><b>${+p.mod.qtd} placas</b></div>
+      <div class="kv"><span>Potência</span><b class="o">⚡ ${+p.mod.watt||''} W</b></div></div>`:''}
+    <div class="ft"><h4>${p.inv}<small>${esc(p.invDet)}</small></h4>
+      <div class="kv"><span>Garantia</span><b>${p.gInv}</b></div>
+      <div class="kv"><span>Retorno</span><b class="o">${anos(payback(p.preco,an))}</b></div></div>
+    <div class="gar"><span class="eyebrow">Garantias e serviços</span><ul>${GAR.map(t=>`<li>${t}</li>`).join('')}</ul></div>
+    <button class="btn${p.id===sel?' on':''}" data-pk="${p.id}">${p.id===sel?'PACOTE ESCOLHIDO':'ESCOLHER ESTE'}</button>
+  </article>`}).join('');
+}
+document.getElementById('pkTrack').addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(b)setSel(b.dataset.pk)});
+
+// ---- matemática ----
+const sA=document.getElementById('svgAc');
+const drawAc=()=>{
+  const W=sA.clientWidth,H=sA.clientHeight;if(!W)return;
+  const p=cur(),an=anP(p);
+  let acc=0;const pts=[[0,0]];an.forEach((v,i)=>{acc+=v;pts.push([i+1,acc])});
+  const maxV=Math.ceil(pts[25][1]/50000)*50000;
+  const L=W<480?62:78,R=10,T=14,B=28;
+  const x=t=>L+(W-L-R)*t/25,y=v=>T+(H-T-B)*(1-v/maxV);
+  let g='<defs><linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f7941d" stop-opacity=".35"/><stop offset="1" stop-color="#f26424" stop-opacity="0"/></linearGradient></defs>';
+  const step=maxV>200000?100000:50000;
+  for(let v=0;v<=maxV;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${LINE}"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="${MUTE}">${v?'R$ '+nf(v/1000)+' mil':'R$ 0'}</text>`;
+  [0,5,10,15,20,25].forEach(t=>{if(W<480&&![0,10,25].includes(t))return;g+=`<text x="${x(t)}" y="${H-6}" text-anchor="${t===25?'end':t===0?'start':'middle'}" font-size="12" fill="${MUTE}">${t?'ano '+t:'hoje'}</text>`});
+  const line=pts.map(([t,v],i)=>`${i?'L':'M'}${x(t)},${y(v)}`).join('');
+  g+=`<path d="${line}L${x(25)},${y(0)}L${x(0)},${y(0)}Z" fill="url(#ga)"/>`;
+  g+=`<line x1="${L}" x2="${W-R}" y1="${y(p.preco)}" y2="${y(p.preco)}" stroke="${NAVY}" stroke-width="2" stroke-dasharray="6 5"/>`;
+  g+=`<path d="${line}" fill="none" stroke="${OR}" stroke-width="3.5" stroke-linejoin="round"/>`;
+  if(HZ[diag]>1){const hz=HZ[diag],hv=pts[hz][1],hx=x(hz),hy=y(hv);const lb=hz===1?'1º ano':hz+' anos';const pb0=payback(p.preco,an),near=pb0!=null&&Math.abs(hz-pb0)<3;const ly=near?hy+22:hy-10;
+    g+=`<line x1="${hx}" x2="${hx}" y1="${hy}" y2="${y(0)}" stroke="${NAVY}" stroke-opacity=".35"/><circle cx="${hx}" cy="${hy}" r="5" fill="${NAVY}"/><text x="${hx+8}" y="${ly}" font-size="12" font-weight="800" fill="${NAVY}" style="paint-order:stroke;stroke:#fff;stroke-width:4px">${lb}: ${brl(hv)}</text>`;}
+  const pb=payback(p.preco,an);
+  if(pb!=null){const px=x(pb),py=y(p.preco);
+    g+=`<line x1="${px}" x2="${px}" y1="${py}" y2="${y(0)}" stroke="${OR}" stroke-dasharray="3 4"/>`;
+    g+=`<rect x="${px-38}" y="${py-38}" width="76" height="26" rx="13" fill="${NAVY}"/><text x="${px}" y="${py-20}" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">Retorno!</text>`;
+    g+=`<circle cx="${px}" cy="${py}" r="7" fill="#f7941d" stroke="${NAVY}" stroke-width="2.5"/>`;}
+  sA.innerHTML=g;
+};
+const roA=new ResizeObserver(drawAc);roA.observe(sA);
+const HZ={'12m':1,'5p':5,'10f':10};
+function renderConta(){
+  const p=cur(),an=anP(p),pb=payback(p.preco,an);
+  const sum=n=>an.slice(0,n).reduce((a,b)=>a+b,0);
+  const h=HZ[diag],s25=sum(25);
+  const semH=[...Array(h).keys()].reduce((a,k)=>a+pago12*(1+reaj)**k,0);
+  const txt={
+    '12m':`Nos últimos 12 meses você pagou ${brl(pago12)}. Com o sistema, você economiza ${brl(sum(1))} por ano.`,
+    '5p':`Nos últimos 5 anos foram cerca de ${brl(Math.round(DIAG['5p']().v/100)*100)}. Nos próximos 5, com o sistema, você economiza ${brl(sum(5))}.`,
+    '10f':`Sem o sistema, seriam ${brl(Math.round(semH/100)*100)} em 10 anos. Com ele, ${brl(sum(10))} ficam no seu bolso.`
+  }[diag];
+  document.getElementById('ys').textContent=txt;
+  const first={'12m':['Economia no 1º ano',sum(1)],'5p':['Economia em 5 anos',sum(5)],'10f':['Economia em 10 anos',sum(10)]}[diag];
+  const third=diag==='10f'?['Economia acum. 15 anos',sum(15)]:['Economia em 10 anos',sum(10)];
+  document.getElementById('st4').innerHTML=[
+    [first[0],brl(first[1]),first[1]/s25],
+    ['Tempo de retorno',anos(pb),Math.min(1,pb/10)],
+    [third[0],brl(third[1]),''],
+    ['Economia acum. 25 anos','+ '+brl(s25),'g']
+  ].map(([k,v,b])=>`<div><small>${k}</small><b class="${b==='g'?'g':''}">${v}</b>${typeof b==='number'?`<div class="bar"><i style="width:${Math.max(4,b*100).toFixed(0)}%"></i></div>`:''}</div>`).join('');
+  drawAc();
+}
+const scC=document.getElementById('scC'),scR=document.getElementById('scR');
+scC.onclick=()=>{reaj=0.04;scC.setAttribute('aria-pressed',true);scR.setAttribute('aria-pressed',false);renderDiag();renderAll()};
+scR.onclick=()=>{reaj=0.07;scR.setAttribute('aria-pressed',true);scC.setAttribute('aria-pressed',false);renderDiag();renderAll()};
+
+// ---- pagamento ----
+const TAXA={cartao:(P.taxas&&P.taxas.cartao)||0.0199,fin:(P.taxas&&P.taxas.fin)||0.0169},PRAZOS={cartao:[3,6,10,12,18],fin:[24,36,48,60,72]};
+let prazo={cartao:12,fin:60};
+const pmt=(P,i,n)=>P*i/(1-(1+i)**-n);
+const selPk=document.getElementById('selPk');
+selPk.innerHTML=PK.map(p=>`<option value="${p.id}">Pacote: ${p.nome}</option>`).join('');
+selPk.onchange=()=>setSel(selPk.value);
+function renderPay(){
+  document.querySelectorAll('.tabs [data-m]').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===modo));
+  const p=cur();let h;
+  if(modo==='vista'){
+    h=`<span class="eyebrow">Valor com desconto máximo</span>
+    <div class="price"><small>R$</small><span>${num(p.preco)},00</span></div>
+    <div class="okline">✓ Prioridade na agenda de instalação</div>
+    <div class="why"><b>Por que à vista?</b>Sem juros de banco. O retorno começa no primeiro mês e o investimento se paga em ${anos(payback(p.preco,anP(p)))}.</div>`;
+  }else{
+    const n=prazo[modo],i=TAXA[modo],parc=pmt(p.preco,i,n),mx=Math.max(parc,ecoMes),dif=ecoMes-parc;
+    h=`<span class="eyebrow">${modo==='fin'?'Financiamento solar':'Cartão de crédito'} · ${n}x</span>
+    <div class="price"><small>R$</small><span>${nf(parc,2)}</span></div>
+    <select id="selPrazo" aria-label="Prazo">${PRAZOS[modo].map(k=>`<option value="${k}"${k===n?' selected':''}>${k}x de ${brl(pmt(p.preco,i,k),2)}</option>`).join('')}</select>
+    <div class="cmp">
+      <div><span>Parcela</span><b>${brl(parc)}</b><div class="bar w"><i style="width:${parc/mx*100}%"></i></div></div>
+      <div><span>Economia de luz por mês</span><b>${brl(ecoMes)}</b><div class="bar"><i style="width:${ecoMes/mx*100}%"></i></div></div>
+    </div>
+    <div class="why"><b>${dif>=0?'A economia paga a parcela':'Quase toda a parcela sai da economia'}</b>${dif>=0?`Sobram ${brl(dif)} por mês no seu bolso.`:`Você completa ${brl(-dif)} por mês até quitar; depois, a economia é toda sua.`} Taxa de referência de ${nf(i*100,2)}% a.m., sujeita à análise de crédito.</div>`;
+  }
+  const pv=document.getElementById('pv');pv.innerHTML=h;
+  const sp=document.getElementById('selPrazo');if(sp)sp.onchange=()=>{prazo[modo]=+sp.value;renderPay()};
+}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){modo=b.dataset.m;renderPay()}});
+
+function setWa(){
+  const msg=`Olá, ${P.vendedor.nome}! Vi o estudo solar nº ${C.num} e quero seguir com o pacote ${cur().nome}.`;
+  const u='https://wa.me/'+String(P.vendedor.whats).replace(/\D/g,'')+'?text='+encodeURIComponent(msg);
+  document.getElementById('wa').href=u;document.getElementById('topAprova').href=u;
+}
+function setSel(id){sel=id;renderAll()}
+function renderAll(){selPk.value=sel;renderPb();renderPk();renderConta();renderPay();setWa()}
+renderDiag();renderAll();
+const pkT=document.getElementById('pkTrack');if(innerWidth<1000){const r=pkT.querySelector('.rec');if(r)pkT.scrollLeft=r.offsetLeft-(pkT.clientWidth-r.clientWidth)/2}
+document.getElementById('loading').remove();
+}
+(async()=>{
+  const box=document.getElementById('loading');
+  const fail=t=>{box.innerHTML='<div style="text-align:center;max-width:320px;padding:20px"><img src="/proposta-assets/logo.png" alt="Solsempre" style="height:44px;margin:0 auto 14px"><b style="color:#0d1433;font-size:18px">'+t+'</b><p style="margin-top:8px">Fale com a Solsempre: (11) 98767-0546</p></div>'};
+  const id=new URLSearchParams(location.search).get('id');
+  if(!id||!/^[A-Za-z0-9]{10,40}$/.test(id))return fail('Proposta não encontrada.');
+  try{
+    const P=await (async()=>{
+      const r=await fetch('https://firestore.googleapis.com/v1/projects/orcamento-solar-38ecd/databases/(default)/documents/propostas/'+id+'?key=AIzaSyA6oseIiOfGJ9IUwiGzdtUgRVC6kY6q2R8');
+      if(!r.ok)return null;
+      const doc=await r.json();
+      return JSON.parse(doc.fields.json.stringValue);
+    })();
+    if(!P)return fail('Proposta não encontrada.');
+    if(!P.pacotes||!P.pacotes.length)return fail('Proposta incompleta.');
+    document.title='Estudo solar · '+P.cliente.primeiro+' | Solsempre';
+    start(P);
+  }catch(e){console.error(e);fail('Não foi possível abrir a proposta.')}
+})();
+</script>
+</body>
+</html>

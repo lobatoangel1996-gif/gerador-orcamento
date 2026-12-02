@@ -247,6 +247,14 @@
     .pq-total{ display:flex; justify-content:space-between; padding: 18px 0; font-size: 20px; font-weight:700; margin-top: 10px; }
   }
 
+  /* Proposta web */
+  .prop-meses{ display:grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 8px; }
+  @media (max-width: 600px){ .prop-meses{ grid-template-columns: repeat(3, minmax(0,1fr)); } }
+  .prop-meses label{ font-size: 11px; margin-bottom: 2px; }
+  .prop-out{ margin-top: 14px; padding: 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); display:grid; gap: 10px; }
+  .prop-out .link{ font-family: var(--font-mono); font-size: 13px; word-break: break-all; color: var(--amber); }
+  .prop-out .acts{ display:flex; gap: 8px; flex-wrap: wrap; }
+  .prop-upload{ display:inline-flex; align-items:center; gap:8px; cursor:pointer; }
   /* Cotar 3 níveis */
   .cot-fontes{ display:flex; flex-wrap:wrap; gap:8px; margin: 4px 0 16px; }
   .cot-chip{ font-family: var(--font-mono); font-size: 11px; padding: 5px 10px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); }
@@ -490,6 +498,40 @@
       <p class="hint" id="cotStatus">Busca automática na Fortlev. A Belenus entra na próxima etapa. A AVT vem pelo favorito "Cotar AVT".</p>
     </div>
     <div id="cotResultado"></div>
+    <div class="form-card" id="propCard" style="display:none;">
+      <div class="form-card-title">Proposta para o cliente</div>
+      <p class="hint" style="margin:0 0 12px;">Gera um link com os 3 pacotes desta cotação, para mandar no WhatsApp. Leia a conta de luz do cliente para preencher o consumo sozinho.</p>
+      <div class="form-actions" style="justify-content:flex-start;margin:0 0 6px;">
+        <label class="btn btn-ghost prop-upload" for="propConta">📄 Ler conta de luz do cliente</label>
+        <input type="file" id="propConta" accept="image/*,application/pdf" hidden>
+      </div>
+      <p class="hint" id="propLeitura" style="margin:0 0 12px;"></p>
+      <div class="form-row three">
+        <div><label>Nome do cliente</label><input type="text" id="propNome" placeholder="Ex: Marina Alves"></div>
+        <div><label>Cidade</label><input type="text" id="propCidade" placeholder="Ex: Itu"></div>
+        <div><label>Ligação</label><select id="propLig"><option value="monofasico">Monofásica</option><option value="bifasico" selected>Bifásica</option><option value="trifasico">Trifásica</option></select></div>
+      </div>
+      <div class="form-row three">
+        <div><label>Tarifa com impostos (R$/kWh)</label><input type="number" id="propTarifa" step="0.01" placeholder="Ex: 0,95"></div>
+        <div><label>Iluminação pública (R$)</label><input type="number" id="propCip" step="1" value="25"></div>
+        <div><label>Fio B (R$/kWh)</label><input type="number" id="propFioB" step="0.01" value="0.29"></div>
+      </div>
+      <label>Consumo de cada mês (kWh)</label>
+      <div class="prop-meses" id="propMeses"></div>
+      <div class="form-row three" style="margin-top:14px;">
+        <div><label>Preço Entrada (R$)</label><input type="number" id="propPreco_entrada" step="100"></div>
+        <div><label>Preço Equilibrado (R$)</label><input type="number" id="propPreco_equilibrado" step="100"></div>
+        <div><label>Preço Premium (R$)</label><input type="number" id="propPreco_premium" step="100"></div>
+      </div>
+      <div class="form-row three">
+        <div><label>Abrir a proposta com</label><select id="propDiag"><option value="12m">Gasto dos últimos 12 meses</option><option value="5p">Gasto dos últimos 5 anos (estimativa)</option><option value="10f">Gasto dos próximos 10 anos (projeção)</option></select></div>
+        <div><label>Validade (dias)</label><input type="number" id="propValidade" value="7" min="1"></div>
+        <div><label>Taxa do financiamento (% a.m.)</label><input type="number" id="propTaxa" value="1.69" step="0.01"></div>
+      </div>
+      <div class="form-actions"><button class="btn btn-primary" type="button" id="propGerar" style="width:100%; padding:14px; font-size:15px;">Gerar link da proposta</button></div>
+      <p class="hint" id="propStatus"></p>
+      <div id="propOut"></div>
+    </div>
   </div>
 
   <div id="tabPos" style="display:none;">
@@ -2362,11 +2404,150 @@
       if(!d.ok) throw new Error(d.error || 'Erro na cotação');
       window.__ultimaCotacao = d;
       render(d);
+      prepararProposta(d);
       st.textContent = 'Cotação pronta. Preços de distribuidora mudam com frequência.';
     }catch(e){ st.textContent = 'Não deu certo: ' + e.message; }
     finally{ btn.disabled = false; }
   });
-  ['cotMargem','cotExtras'].forEach(id => document.getElementById(id).addEventListener('input', () => { if(window.__ultimaCotacao) render(window.__ultimaCotacao); }));
+  ['cotMargem','cotExtras'].forEach(id => document.getElementById(id).addEventListener('input', () => { if(window.__ultimaCotacao){ render(window.__ultimaCotacao); precosSugeridos(window.__ultimaCotacao); } }));
+
+  // ---------- Proposta web ----------
+  const db = firebase.firestore();
+  const MESES = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  const $ = id => document.getElementById(id);
+  $('propMeses').innerHTML = MESES.map((m,i) => `<div><label for="propM${i}">${m}</label><input type="number" id="propM${i}" min="0" step="1"></div>`).join('');
+
+  function precosSugeridos(d){
+    NIVEIS.forEach(n => {
+      const k = (d.niveis[n.key]||[])[0];
+      const el = $('propPreco_'+n.key);
+      if(!k){ el.value=''; el.placeholder='sem kit'; return; }
+      const v = (venda(k)||{}).venda;
+      if(v) el.value = Math.ceil(v/100)*100;
+    });
+  }
+  function prepararProposta(d){
+    $('propCard').style.display = 'block';
+    if(!$('propCidade').value) $('propCidade').value = String((d.entrada&&d.entrada.cidade)||$('cotCidade').value||'').replace(/\s*-\s*[A-Z]{2}$/,'');
+    precosSugeridos(d);
+  }
+
+  function arquivoParaIA(file){
+    return new Promise((resolve, reject) => {
+      if(file.type === 'application/pdf'){
+        const fr = new FileReader();
+        fr.onload = () => resolve({mediaType:'application/pdf', data:String(fr.result).split(',')[1]});
+        fr.onerror = () => reject(new Error('Não foi possível ler o arquivo.'));
+        fr.readAsDataURL(file); return;
+      }
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = () => {
+        const max = 2000, sc = Math.min(1, max/Math.max(img.width, img.height));
+        const cv = document.createElement('canvas'); cv.width = Math.round(img.width*sc); cv.height = Math.round(img.height*sc);
+        const ctx = cv.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,cv.width,cv.height); ctx.drawImage(img,0,0,cv.width,cv.height);
+        URL.revokeObjectURL(url);
+        resolve({mediaType:'image/jpeg', data: cv.toDataURL('image/jpeg',0.9).split(',')[1]});
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Formato não suportado. Use foto (JPG/PNG) ou PDF.')); };
+      img.src = url;
+    });
+  }
+
+  $('propConta').addEventListener('change', async e => {
+    const file = e.target.files[0]; e.target.value = '';
+    if(!file) return;
+    const st = $('propLeitura');
+    const user = auth.currentUser; if(!user){ st.textContent='Entre no sistema primeiro.'; return; }
+    st.textContent = 'Lendo a conta com IA…';
+    try{
+      const payload = await arquivoParaIA(file);
+      const token = await user.getIdToken();
+      const resp = await fetch('/api/ler-imagem', {method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+token}, body: JSON.stringify(Object.assign({kind:'historico'}, payload))});
+      let out=null; try{ out = await resp.json(); }catch(_){}
+      if(!resp.ok || !out || !out.ok) throw new Error((out&&out.error)||('Erro '+resp.status));
+      const c = out.data || {};
+      const avisos = [];
+      if(c.titular && !$('propNome').value) $('propNome').value = String(c.titular).toLowerCase().replace(/(^|\s)\S/g, t => t.toUpperCase());
+      if(c.cidade) $('propCidade').value = c.cidade;
+      if(['monofasico','bifasico','trifasico'].includes(c.tipo_ligacao)) $('propLig').value = c.tipo_ligacao;
+      const tarifa = c.tarifa_total_com_tributos || ((c.tarifa_tusd_com_tributos||0) + (c.tarifa_te_com_tributos||0)) || null;
+      if(tarifa) $('propTarifa').value = Math.round(tarifa*1000)/1000; else avisos.push('Tarifa não encontrada: preencha à mão.');
+      if(c.iluminacao_publica != null) $('propCip').value = Math.round(c.iluminacao_publica*100)/100;
+      const hist = Array.isArray(c.historico) ? c.historico.filter(h => h && /^\d{4}-\d{2}$/.test(h.mes) && h.kwh > 0) : [];
+      const porMes = Array(12).fill(null);
+      hist.forEach(h => { porMes[parseInt(h.mes.slice(5),10)-1] = Math.round(h.kwh); });
+      const vals = porMes.filter(v => v != null);
+      const media = vals.length ? Math.round(vals.reduce((a,b)=>a+b,0)/vals.length) : (c.consumo_mes_kwh ? Math.round(c.consumo_mes_kwh) : null);
+      let faltam = 0;
+      porMes.forEach((v,i) => { if(v != null) $('propM'+i).value = v; else if(media){ $('propM'+i).value = media; faltam++; } });
+      if(!vals.length) avisos.push('Histórico de consumo não encontrado: confira os 12 meses.');
+      else if(faltam) avisos.push(faltam+' mês(es) sem histórico foram preenchidos com a média.');
+      if(c.historico_estimado_pela_altura) avisos.push('Consumo estimado pela altura das barras: confira.');
+      if(c.aviso) avisos.push(c.aviso);
+      st.textContent = 'Conta lida. ' + (avisos.length ? avisos.join(' ') : 'Confira os dados antes de gerar.');
+    }catch(err){ st.textContent = 'Não deu certo: ' + err.message; }
+  });
+
+  function idAleatorio(n){
+    const a = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const r = crypto.getRandomValues(new Uint8Array(n));
+    return Array.from(r, x => a[x % a.length]).join('');
+  }
+
+  $('propGerar').addEventListener('click', async () => {
+    const st = $('propStatus'), out = $('propOut'), btn = $('propGerar');
+    const d = window.__ultimaCotacao;
+    const user = auth.currentUser;
+    if(!user){ st.textContent='Entre no sistema primeiro.'; return; }
+    if(!d){ st.textContent='Faça a cotação primeiro.'; return; }
+    const nome = $('propNome').value.trim();
+    const tarifa = parseFloat($('propTarifa').value);
+    const cons = MESES.map((_,i) => parseFloat($('propM'+i).value));
+    const erros = [];
+    if(!nome) erros.push('nome do cliente');
+    if(!(tarifa > 0.2 && tarifa < 3)) erros.push('tarifa (entre 0,20 e 3,00 R$/kWh)');
+    if(cons.some(v => !(v >= 0))) erros.push('consumo dos 12 meses');
+    const pacotes = NIVEIS.map(n => {
+      const k = (d.niveis[n.key]||[])[0];
+      const preco = parseFloat($('propPreco_'+n.key).value);
+      if(!k || !(preco > 0)) return null;
+      const qtd = k.modulo ? k.modulo.qtd : 0;
+      return {
+        id: n.key, nome: n.titulo, tipo: k.tipo, kwp: k.kwp, preco: Math.round(preco),
+        modulo: k.modulo ? {qtd, watt: qtd ? Math.round(k.kwp*1000/qtd) : null, nome: curto(k.modulo.nome), tier1: !!k.modulo.tier1} : null,
+        inversor: (k.inversores||[]).map(i => i.qtd+'× '+curto(i.nome)).join(' + ')
+      };
+    }).filter(Boolean);
+    if(!pacotes.length) erros.push('pelo menos um pacote com preço');
+    if(erros.length){ st.textContent = 'Falta preencher: ' + erros.join(', ') + '.'; return; }
+    const dias = Math.max(1, parseInt($('propValidade').value,10) || 7);
+    const val = new Date(); val.setDate(val.getDate() + dias);
+    const id = idAleatorio(20);
+    const P = {
+      v: 1, id, num: id.slice(0,6).toUpperCase(), criadoEm: new Date().toISOString(), validade: val.toISOString().slice(0,10),
+      cliente: {nome, primeiro: nome.split(/\s+/)[0], cidade: $('propCidade').value.trim()},
+      ligacao: $('propLig').value, tarifa, cip: parseFloat($('propCip').value)||0, fioB: parseFloat($('propFioB').value)||0.29,
+      consumo: cons, diag: $('propDiag').value,
+      taxas: {fin: (parseFloat($('propTaxa').value)||1.69)/100, cartao: 0.0199},
+      vendedor: {nome: 'José', whats: '5511987670546'},
+      pacotes
+    };
+    btn.disabled = true; st.textContent = 'Gerando o link…';
+    try{
+      await db.collection('propostas').doc(id).set({json: JSON.stringify(P), uid: user.uid, cliente: nome, criadoEm: firebase.firestore.FieldValue.serverTimestamp()});
+      const url = location.origin + '/proposta?id=' + id;
+      const msg = `Olá, ${P.cliente.primeiro}! Aqui está o seu estudo de energia solar da Solsempre: ${url}`;
+      out.innerHTML = `<div class="prop-out"><div>Link da proposta de <strong>${esc(nome)}</strong>:</div><div class="link">${esc(url)}</div>
+        <div class="acts"><a class="btn btn-primary" href="${esc(url)}" target="_blank" rel="noopener">Abrir</a>
+        <button class="btn btn-ghost" type="button" id="propCopiar">Copiar link</button>
+        <a class="btn btn-ghost" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Enviar no WhatsApp</a></div></div>`;
+      $('propCopiar').onclick = async () => { try{ await navigator.clipboard.writeText(url); $('propCopiar').textContent='Copiado ✓'; }catch(_){ prompt('Copie o link:', url); } };
+      st.textContent = 'Proposta gerada. Válida até ' + val.toLocaleDateString('pt-BR') + '.';
+    }catch(err){
+      console.error(err);
+      st.textContent = /permission/i.test(err.message||'') ? 'Sem permissão para salvar propostas: falta liberar a coleção "propostas" nas regras do Firebase.' : 'Não deu certo: ' + err.message;
+    }finally{ btn.disabled = false; }
+  });
 })();
 </script>
 </body>
