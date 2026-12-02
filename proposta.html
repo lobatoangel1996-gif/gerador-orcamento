@@ -113,7 +113,7 @@ p{margin:0}
 .pk{flex:0 0 min(86%,340px);scroll-snap-align:center;background:#fff;border-radius:32px;border:2px solid var(--line);padding:30px 20px 22px;position:relative;display:flex;flex-direction:column;gap:16px}
 .pk.rec{border-color:var(--or);box-shadow:0 20px 50px #f2642426}
 .pk .rib{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--grad);color:#fff;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;padding:6px 14px;border-radius:99px;white-space:nowrap}
-.pk .nm{text-align:center;font-size:24px;font-weight:900;letter-spacing:.02em;text-transform:uppercase}
+.pk .nm{text-align:center;font-size:21px;font-weight:900;letter-spacing:.01em;text-transform:uppercase;line-height:1.15;text-wrap:balance;min-height:2.3em;display:grid;place-items:center}
 .pk .price{color:var(--ink);margin-top:0}
 .pk .price span{font-size:46px}
 .pk .price small{font-size:20px}
@@ -261,7 +261,7 @@ footer img{height:40px;width:auto;margin:0 auto 12px}
 <section class="sec c" id="pacotes" style="padding-top:24px">
   <div class="in">
     <h2 class="h2">Escolha o seu projeto<span class="dot">.</span></h2>
-    <p class="sub">Mesmos painéis, mesma geração. Muda o inversor e o que ele entrega.</p>
+    <p class="sub">A mesma geração solar. Muda o quanto a sua casa fica protegida quando falta luz.</p>
     <div class="swipe"><b>→</b>Deslize para comparar opções</div>
     <div class="track" id="pkTrack" style="text-align:left;padding-top:34px"></div>
     <div class="arrows" id="pkArrows" style="justify-content:center"><button data-t="pkTrack" data-d="-1" aria-label="Pacote anterior">←</button><button data-t="pkTrack" data-d="1" aria-label="Próximo pacote">→</button></div>
@@ -328,13 +328,14 @@ const C={nome:P.cliente.primeiro,cons:P.consumo,T:P.tarifa,CIP:P.cip||0,minKwh:M
   fioB:P.fioB||0.29,simult:0.30,PR:0.78,deg:0.005,ano0:new Date().getFullYear()+1,num:P.num,validade:vd.length===3?new Date(vd[0],vd[1]-1,vd[2]):new Date()};
 const HSP=[5.4,5.5,5.0,4.6,3.9,3.7,3.9,4.7,4.9,5.3,5.5,5.6];
 const DIAS=[31,28,31,30,31,30,31,31,30,31,30,31];
+const INV={string:['Inversor string','10 anos'],micro:['Microinversores','12 anos'],hibrido:['Inversor híbrido','10 anos']};
 const INFO={
- string:{itens:['Melhor custo-benefício','Monitoramento pelo app'],box:'Garantia de instalação de 1 ano',inv:'Inversor string',gInv:'10 anos'},
- micro:{itens:['Sombra não derruba o sistema','Monitoramento painel a painel','Mais segurança no telhado'],box:'Garantia de instalação de 1 ano',inv:'Microinversores',gInv:'12 anos'},
- hibrido:{itens:['Pronto para receber bateria','Backup em queda de energia'],box:'Bateria pode ser adicionada depois',inv:'Inversor híbrido',gInv:'10 anos'}
+ solar:{itens:['Gera a sua própria energia','Monitoramento pelo app'],box:'Garantia de instalação de 1 ano'},
+ hibrido:{itens:['Pronto para receber bateria','Controle da energia da casa pelo app'],box:'A bateria pode ser adicionada depois, sem trocar o inversor'},
+ bateria:{itens:['Energia mesmo quando falta luz','Usa à noite a energia guardada do sol'],box:'Bateria inclusa e instalada'}
 };
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const PK=P.pacotes.map(p=>{const i=INFO[p.tipo]||INFO.string;return {id:String(p.id),nome:esc(p.nome),preco:+p.preco,kwp:+p.kwp,rec:p.id==='equilibrado',itens:i.itens,box:i.box,inv:i.inv,invDet:p.inversor||'',gInv:i.gInv,mod:p.modulo}});
+const PK=P.pacotes.map(p=>{const i=INFO[p.id]||INFO.solar,v=INV[p.tipo]||INV.string;return {id:String(p.id),nome:esc(p.nome),preco:+p.preco,kwp:+p.kwp,rec:p.id===P.rec,itens:i.itens,box:i.box,inv:v[0],invDet:p.inversor||'',gInv:v[1],mod:p.modulo,bat:p.bateria||''}});
 if(!PK.some(p=>p.rec)&&PK.length)PK[Math.floor((PK.length-1)/2)].rec=true;
 const GAR=['Garantia dos módulos: 30 anos','Projeto e homologação inclusos','Estrutura em alumínio','Monitoramento pelo app','Acompanhamento pós-venda'];
 const REF=PK.find(p=>p.rec);
@@ -417,6 +418,7 @@ function renderPk(){
     <div class="ft"><h4>${p.inv}<small>${esc(p.invDet)}</small></h4>
       <div class="kv"><span>Garantia</span><b>${p.gInv}</b></div>
       <div class="kv"><span>Retorno</span><b class="o">${anos(payback(p.preco,an))}</b></div></div>
+    ${p.bat?`<div class="ft"><h4>Bateria<small>${esc(p.bat)}</small></h4></div>`:''}
     <div class="gar"><span class="eyebrow">Garantias e serviços</span><ul>${GAR.map(t=>`<li>${t}</li>`).join('')}</ul></div>
     <button class="btn${p.id===sel?' on':''}" data-pk="${p.id}">${p.id===sel?'PACOTE ESCOLHIDO':'ESCOLHER ESTE'}</button>
   </article>`}).join('');

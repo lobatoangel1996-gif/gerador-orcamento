@@ -519,9 +519,13 @@
       <label>Consumo de cada mês (kWh)</label>
       <div class="prop-meses" id="propMeses"></div>
       <div class="form-row three" style="margin-top:14px;">
-        <div><label>Preço Entrada (R$)</label><input type="number" id="propPreco_entrada" step="100"></div>
-        <div><label>Preço Equilibrado (R$)</label><input type="number" id="propPreco_equilibrado" step="100"></div>
-        <div><label>Preço Premium (R$)</label><input type="number" id="propPreco_premium" step="100"></div>
+        <div><label>SOLAR (R$)</label><input type="number" id="propPreco_solar" step="100"><p class="hint" id="propKit_solar" style="margin:4px 0 0;"></p></div>
+        <div><label>SOLAR + HÍBRIDO (R$)</label><input type="number" id="propPreco_hibrido" step="100"><p class="hint" id="propKit_hibrido" style="margin:4px 0 0;"></p></div>
+        <div><label>SOLAR + HÍBRIDO + BATERIA (R$)</label><input type="number" id="propPreco_bateria" step="100"><p class="hint" id="propKit_bateria" style="margin:4px 0 0;"></p></div>
+      </div>
+      <div class="form-row">
+        <div><label>Pacote em destaque (Recomendado)</label><select id="propRec"><option value="solar">SOLAR</option><option value="hibrido">SOLAR + HÍBRIDO</option><option value="bateria">SOLAR + HÍBRIDO + BATERIA</option></select></div>
+        <div><label>&nbsp;</label><p class="hint" style="margin:10px 0 0;">Deixe o preço em branco para tirar um pacote da proposta.</p></div>
       </div>
       <div class="form-row three">
         <div><label>Abrir a proposta com</label><select id="propDiag"><option value="12m">Gasto dos últimos 12 meses</option><option value="5p">Gasto dos últimos 5 anos (estimativa)</option><option value="10f">Gasto dos próximos 10 anos (projeção)</option></select></div>
@@ -2417,13 +2421,25 @@
   const $ = id => document.getElementById(id);
   $('propMeses').innerHTML = MESES.map((m,i) => `<div><label for="propM${i}">${m}</label><input type="number" id="propM${i}" min="0" step="1"></div>`).join('');
 
+  const COMBOS = [
+    {key:'solar', nome:'SOLAR'},
+    {key:'hibrido', nome:'SOLAR + HÍBRIDO'},
+    {key:'bateria', nome:'SOLAR + HÍBRIDO + BATERIA'}
+  ];
+  // SOLAR = o mais barato entre string e micro; HÍBRIDO = premium (sem bateria); BATERIA = híbrido com bateria mais barato
+  function kitsCombo(d){
+    const cand = [(d.niveis.entrada||[])[0], (d.niveis.equilibrado||[])[0]].filter(Boolean).sort((a,b) => a.total - b.total);
+    const bats = (d.kits||[]).filter(k => k.tipo==='hibrido' && (k.baterias||[]).length && k.modulo).sort((a,b) => a.total - b.total);
+    return {solar: cand[0] || null, hibrido: (d.niveis.premium||[])[0] || null, bateria: bats[0] || null};
+  }
   function precosSugeridos(d){
-    NIVEIS.forEach(n => {
-      const k = (d.niveis[n.key]||[])[0];
-      const el = $('propPreco_'+n.key);
-      if(!k){ el.value=''; el.placeholder='sem kit'; return; }
+    const ks = kitsCombo(d);
+    COMBOS.forEach(c => {
+      const k = ks[c.key], el = $('propPreco_'+c.key), info = $('propKit_'+c.key);
+      if(!k){ el.value=''; el.placeholder='sem kit'; info.textContent='Nenhum kit encontrado.'; return; }
       const v = (venda(k)||{}).venda;
       if(v) el.value = Math.ceil(v/100)*100;
+      info.textContent = (k.tipo==='micro'?'Microinversor':k.tipo==='string'?'Inversor string':'Híbrido') + ' · ' + k.distribuidora + ' · ' + num(k.kwp) + ' kWp';
     });
   }
   function prepararProposta(d){
@@ -2507,13 +2523,15 @@
     if(!nome) erros.push('nome do cliente');
     if(!(tarifa > 0.2 && tarifa < 3)) erros.push('tarifa (entre 0,20 e 3,00 R$/kWh)');
     if(cons.some(v => !(v >= 0))) erros.push('consumo dos 12 meses');
-    const pacotes = NIVEIS.map(n => {
-      const k = (d.niveis[n.key]||[])[0];
-      const preco = parseFloat($('propPreco_'+n.key).value);
+    const ks = kitsCombo(d);
+    const pacotes = COMBOS.map(c => {
+      const k = ks[c.key];
+      const preco = parseFloat($('propPreco_'+c.key).value);
       if(!k || !(preco > 0)) return null;
       const qtd = k.modulo ? k.modulo.qtd : 0;
       return {
-        id: n.key, nome: n.titulo, tipo: k.tipo, kwp: k.kwp, preco: Math.round(preco),
+        id: c.key, nome: c.nome, tipo: k.tipo, kwp: k.kwp, preco: Math.round(preco),
+        bateria: (k.baterias||[]).map(b => b.qtd+'× '+curto(b.nome)).join(' + '),
         modulo: k.modulo ? {qtd, watt: qtd ? Math.round(k.kwp*1000/qtd) : null, nome: curto(k.modulo.nome), tier1: !!k.modulo.tier1} : null,
         inversor: (k.inversores||[]).map(i => i.qtd+'× '+curto(i.nome)).join(' + ')
       };
@@ -2527,7 +2545,7 @@
       v: 1, id, num: id.slice(0,6).toUpperCase(), criadoEm: new Date().toISOString(), validade: val.toISOString().slice(0,10),
       cliente: {nome, primeiro: nome.split(/\s+/)[0], cidade: $('propCidade').value.trim()},
       ligacao: $('propLig').value, tarifa, cip: parseFloat($('propCip').value)||0, fioB: parseFloat($('propFioB').value)||0.29,
-      consumo: cons, diag: $('propDiag').value,
+      consumo: cons, diag: $('propDiag').value, rec: $('propRec').value,
       taxas: {fin: (parseFloat($('propTaxa').value)||1.69)/100, cartao: 0.0199},
       vendedor: {nome: 'José', whats: '5511987670546'},
       pacotes
