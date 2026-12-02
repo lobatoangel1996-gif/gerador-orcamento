@@ -328,7 +328,6 @@
   <nav class="app-tabs" id="appTabs">
     <button class="app-tab active" type="button" data-tab="orc">Gerador de orçamento</button>
     <button class="app-tab" type="button" data-tab="pos">Painel de pós-venda</button>
-    <button class="app-tab" type="button" data-tab="cot">Cotar 3 níveis</button>
   </nav>
 
   <div id="tabOrc">
@@ -376,29 +375,51 @@
         <div></div>
       </div>
 
+      <div class="sub-block">
+        <div class="sub-block-title">Conta de luz do cliente (para a proposta)</div>
+      <div class="form-actions" style="justify-content:flex-start;margin:0 0 6px;">
+        <label class="btn btn-ghost prop-upload" for="propConta">📄 Ler conta de luz do cliente</label>
+        <input type="file" id="propConta" accept="image/*,application/pdf" hidden>
+      </div>
+      <p class="hint" id="propLeitura" style="margin:0 0 12px;"></p>
+      <div class="form-row">
+        <div><label>Ligação</label><select id="propLig"><option value="monofasico">Monofásica</option><option value="bifasico" selected>Bifásica</option><option value="trifasico">Trifásica</option></select></div>
+        <div></div>
+      </div>
+      <div class="form-row three">
+        <div><label>Tarifa com impostos (R$/kWh)</label><input type="number" id="propTarifa" step="0.01" placeholder="Ex: 0,95"></div>
+        <div><label>Iluminação pública (R$)</label><input type="number" id="propCip" step="1" value="25"></div>
+        <div><label>Fio B (R$/kWh)</label><input type="number" id="propFioB" step="0.01" value="0.29"></div>
+      </div>
+      <label>Consumo de cada mês (kWh)</label>
+      <div class="prop-meses" id="propMeses"></div>
+      </div>
+
       <div class="form-row three">
         <div><label>Número de painéis</label><input type="number" id="fPanelsQty" min="1" placeholder="Ex: 16"></div>
-        <div><label>Potência de cada painel (W)</label><input type="number" id="fPanelWatt" value="600"></div>
+        <div><label>Potência de cada painel (W)</label><input type="number" id="fPanelWatt" value="650"></div>
         <div><label>Potência total (kWp)</label><div class="readout" id="rPower">0,00</div></div>
       </div>
 
       <div class="form-row">
-        <div><label>Tipo de inversor</label><select id="fInvType"><option value="micro">Microinversor</option><option value="string">Inversor string</option></select></div>
-        <div><label>Modelo / quantidade do inversor</label><input type="text" id="fInvModel" placeholder="Ex: 4 micros HOY ou SOFAR 6K"></div>
+        <div><label>Tipo de inversor</label><select id="fInvType"><option value="micro">Microinversor</option><option value="string">Inversor string</option><option value="hibrido">Híbrido com bateria</option></select></div>
+        <div><input type="hidden" id="fInvModel"></div>
       </div>
 
-      <div class="sub-block">
-        <div class="sub-block-title">Comparação de fornecedores (marque qual usar no cálculo)</div>
-        <div class="supplier-compare-row">
-          <div class="supplier-option">
-            <label><input type="radio" name="supplierPick" value="A" id="pickA" checked> Fornecedor A</label>
-            <input type="number" id="fSupplierA" step="0.01" placeholder="Ex: 12700">
-          </div>
-          <div class="supplier-option">
-            <label><input type="radio" name="supplierPick" value="B" id="pickB"> Fornecedor B (opcional)</label>
-            <input type="number" id="fSupplierB" step="0.01" placeholder="Ex: 11900">
-          </div>
+      <div class="sub-block" id="propImpBox" style="margin:14px 0;">
+        <div class="sub-block-title">Importadora (cotação do 1º modelo)</div>
+        <div class="form-actions" style="justify-content:flex-start;margin:0 0 8px;"><button class="btn btn-ghost" type="button" id="cotarImpBtn">Cotar nas importadoras</button><span class="hint" id="orcCotStatus" style="align-self:center;"></span></div>
+        <p class="hint" id="propImpModelo" style="margin:0 0 10px;"></p>
+        <div class="form-row three">
+          <div><label><input type="radio" name="propImp" value="fortlev"> Fortlev (automático)</label><p class="hint" id="propImpFortlev" style="margin:6px 0 0;"></p></div>
+          <div><label><input type="radio" name="propImp" value="avt"> AVT · custo do kit (R$)</label><input type="number" id="propImpCusto_avt" step="10" placeholder="Digite o custo na AVT"><p class="hint" id="propImpVenda_avt" style="margin:4px 0 0;"></p></div>
+          <div><label><input type="radio" name="propImp" value="belenus"> Belenus · custo do kit (R$)</label><input type="number" id="propImpCusto_belenus" step="10" placeholder="Digite o custo na Belenus"><p class="hint" id="propImpVenda_belenus" style="margin:4px 0 0;"></p></div>
         </div>
+        <p class="hint" id="propImpAviso" style="margin:8px 0 0;"></p>
+      </div>
+      <div style="display:none;">
+        <input type="radio" name="supplierPick" value="A" id="pickA" checked><input type="number" id="fSupplierA" step="0.01">
+        <input type="radio" name="supplierPick" value="B" id="pickB"><input type="number" id="fSupplierB" step="0.01">
         <div class="hist-ref" id="histRef" style="display:none;"></div>
       </div>
 
@@ -447,6 +468,38 @@
         <div><label>Nome do sócio</label><input type="text" id="fPartnerName" value="Pai"></div>
       </div>
 
+      <div class="sub-block" id="propCard">
+        <div class="sub-block-title">Opções da proposta</div>
+        <p class="hint" id="propModoTxt" style="margin:0 0 10px;"></p>
+      <select id="propModo" hidden><option value="solar">solar</option><option value="bateria">bateria</option></select>
+      <select id="propSolarTipo" hidden><option value="micro">micro</option><option value="string">string</option></select>
+      <div id="propModoA" class="form-row three">
+          <div><label><input type="checkbox" id="propUse_solar" checked> SOLAR (R$)</label><input type="number" id="propPreco_solar" step="100"><p class="hint" id="propKit_solar" style="margin:4px 0 0;"></p><div class="prop-manual" style="display:none;margin-top:6px;"><input type="number" id="propCusto_solar" step="10" placeholder="Custo do kit (R$)"><input type="text" id="propInv_solar" placeholder="Inversor (ex.: 1× Deye 6K)" style="margin-top:6px;"></div></div>
+          <div><label><input type="checkbox" id="propUse_hibrido" checked> SOLAR + HÍBRIDO (R$)</label><input type="number" id="propPreco_hibrido" step="100"><p class="hint" id="propKit_hibrido" style="margin:4px 0 0;"></p><div class="prop-manual" style="display:none;margin-top:6px;"><input type="number" id="propCusto_hibrido" step="10" placeholder="Custo do kit (R$)"><input type="text" id="propInv_hibrido" placeholder="Inversor (ex.: 1× Deye 6K)" style="margin-top:6px;"></div></div>
+          <div><label><input type="checkbox" id="propUse_bateria" checked> SOLAR + HÍBRIDO + BATERIA (R$)</label><input type="number" id="propPreco_bateria" step="100"><p class="hint" id="propKit_bateria" style="margin:4px 0 0;"></p><div class="prop-manual" style="display:none;margin-top:6px;"><input type="number" id="propCusto_bateria" step="10" placeholder="Custo do kit (R$)"><input type="text" id="propInv_bateria" placeholder="Inversor (ex.: 1× Deye 6K)" style="margin-top:6px;"><input type="text" id="propBatTxt_bateria" placeholder="Bateria (ex.: 1× FoxESS 5,76 kWh)" style="margin-top:6px;"></div></div>
+        </div>
+        <div id="propModoB" style="display:none;">
+          <div class="form-row"><div><label>Modelo da bateria</label><input type="text" id="propBatModelo" placeholder="Ex: Deye 5,12 kWh"><div class="prop-manual" style="display:none;"><label style="margin-top:8px;">Inversor híbrido</label><input type="text" id="propBatInv" placeholder="Ex: 1× FoxESS H1 5.7K"></div></div><div><label>&nbsp;</label><p class="hint" id="propBatInfo" style="margin:10px 0 0;"></p></div></div>
+          <div class="form-row three">
+            <div><label><input type="checkbox" id="propUseB1" checked> Opção 1 · baterias</label><input type="number" id="propBatQ1" value="1" min="1"><div class="prop-manual" style="display:none;"><label style="margin-top:8px;">Custo do kit (R$)</label><input type="number" id="propBatC1" step="10"></div><label style="margin-top:8px;">Preço (R$)</label><input type="number" id="propBatP1" step="100"></div>
+            <div><label><input type="checkbox" id="propUseB2" checked> Opção 2 · baterias</label><input type="number" id="propBatQ2" value="2" min="1"><div class="prop-manual" style="display:none;"><label style="margin-top:8px;">Custo do kit (R$)</label><input type="number" id="propBatC2" step="10"></div><label style="margin-top:8px;">Preço (R$)</label><input type="number" id="propBatP2" step="100"></div>
+            <div><label><input type="checkbox" id="propUseB3" checked> Opção 3 · baterias</label><input type="number" id="propBatQ3" value="3" min="1"><div class="prop-manual" style="display:none;"><label style="margin-top:8px;">Custo do kit (R$)</label><input type="number" id="propBatC3" step="10"></div><label style="margin-top:8px;">Preço (R$)</label><input type="number" id="propBatP3" step="100"></div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div><label>Pacote em destaque (Recomendado)</label><select id="propRec"></select></div>
+          <div><label>&nbsp;</label><p class="hint" style="margin:10px 0 0;">Desmarque uma opção para tirar da proposta.</p></div>
+        </div>
+      <div class="form-row three">
+          <div><label>Abrir a proposta com</label><select id="propDiag"><option value="12m">Gasto dos últimos 12 meses</option><option value="5p">Gasto dos últimos 5 anos (estimativa)</option><option value="10f">Gasto dos próximos 10 anos (projeção)</option></select></div>
+          <div><label>Validade (dias)</label><input type="number" id="propValidade" value="7" min="1"></div>
+          <div><label>Taxa do financiamento (% a.m.)</label><input type="number" id="propTaxa" value="1.69" step="0.01"></div>
+        </div>
+        <div id="orcCotResultado" style="display:none;"></div>
+        <p class="hint" id="propStatus"></p>
+        <div id="propOut"></div>
+      </div>
+
       <div class="preview">
         <div class="preview-title">Prévia do cálculo</div>
         <div class="preview-grid">
@@ -470,79 +523,11 @@
       <div class="form-actions">
         <button class="btn btn-ghost" id="cancelFormBtn" type="button">Cancelar</button>
         <button class="btn btn-primary" id="saveQuoteBtn" type="button">Salvar orçamento</button>
-        <button class="btn btn-primary" id="gerarPropostaBtn" type="button">Gerar proposta (3 cotações)</button>
+        <button class="btn btn-primary" id="propGerar" type="button">Salvar e gerar link da proposta</button>
       </div>
     </div>
   </div>
 
-  <div class="section" id="orcPropostaSec">
-    <div class="form-card" id="propCard" style="display:none;">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;">
-        <div class="form-card-title" style="margin:0;">Proposta para o cliente</div>
-        <button class="btn btn-ghost btn-sm" type="button" id="propVoltar">← Voltar</button>
-      </div>
-      <p class="hint" id="orcCotStatus" style="margin:0 0 10px;"></p>
-      <div id="orcCotResultado"></div>
-      <div class="sub-block" id="propImpBox" style="margin:14px 0;">
-        <div class="sub-block-title">1. Escolha a importadora (cotação do 1º modelo)</div>
-        <p class="hint" id="propImpModelo" style="margin:0 0 10px;"></p>
-        <div class="form-row three">
-          <div><label><input type="radio" name="propImp" value="fortlev"> Fortlev (automático)</label><p class="hint" id="propImpFortlev" style="margin:6px 0 0;"></p></div>
-          <div><label><input type="radio" name="propImp" value="avt"> AVT · custo do kit (R$)</label><input type="number" id="propImpCusto_avt" step="10" placeholder="Digite o custo na AVT"><p class="hint" id="propImpVenda_avt" style="margin:4px 0 0;"></p></div>
-          <div><label><input type="radio" name="propImp" value="belenus"> Belenus · custo do kit (R$)</label><input type="number" id="propImpCusto_belenus" step="10" placeholder="Digite o custo na Belenus"><p class="hint" id="propImpVenda_belenus" style="margin:4px 0 0;"></p></div>
-        </div>
-        <div class="sub-block-title" style="margin-top:10px;">2. Monte as opções da proposta na importadora escolhida</div>
-        <p class="hint" id="propImpAviso" style="margin:0;"></p>
-      </div>
-      <p class="hint" style="margin:0 0 12px;">Marque as opções que vão na proposta, leia a conta de luz do cliente e gere o link para mandar no WhatsApp.</p>
-      <div class="form-actions" style="justify-content:flex-start;margin:0 0 6px;">
-        <label class="btn btn-ghost prop-upload" for="propConta">📄 Ler conta de luz do cliente</label>
-        <input type="file" id="propConta" accept="image/*,application/pdf" hidden>
-      </div>
-      <p class="hint" id="propLeitura" style="margin:0 0 12px;"></p>
-      <div class="form-row three">
-        <div><label>Nome do cliente</label><input type="text" id="propNome" placeholder="Ex: Marina Alves"></div>
-        <div><label>Cidade</label><input type="text" id="propCidade" placeholder="Ex: Itu"></div>
-        <div><label>Ligação</label><select id="propLig"><option value="monofasico">Monofásica</option><option value="bifasico" selected>Bifásica</option><option value="trifasico">Trifásica</option></select></div>
-      </div>
-      <div class="form-row three">
-        <div><label>Tarifa com impostos (R$/kWh)</label><input type="number" id="propTarifa" step="0.01" placeholder="Ex: 0,95"></div>
-        <div><label>Iluminação pública (R$)</label><input type="number" id="propCip" step="1" value="25"></div>
-        <div><label>Fio B (R$/kWh)</label><input type="number" id="propFioB" step="0.01" value="0.29"></div>
-      </div>
-      <label>Consumo de cada mês (kWh)</label>
-      <div class="prop-meses" id="propMeses"></div>
-      <div class="form-row" style="margin-top:14px;">
-        <div><label>O cliente procurou</label><select id="propModo"><option value="solar">Energia solar (reduzir a conta)</option><option value="bateria">Sistema híbrido com bateria</option></select></div>
-        <div id="propSolarTipoBox"><label>O pacote SOLAR usa</label><select id="propSolarTipo"><option value="micro">Microinversor</option><option value="string">Inversor string</option></select></div>
-      </div>
-      <div id="propModoA" class="form-row three">
-        <div><label><input type="checkbox" id="propUse_solar" checked> SOLAR (R$)</label><input type="number" id="propPreco_solar" step="100"><p class="hint" id="propKit_solar" style="margin:4px 0 0;"></p><div class="prop-manual" style="display:none;margin-top:6px;"><input type="number" id="propCusto_solar" step="10" placeholder="Custo do kit (R$)"><input type="text" id="propInv_solar" placeholder="Inversor (ex.: 1× Deye 6K)" style="margin-top:6px;"></div></div>
-        <div><label><input type="checkbox" id="propUse_hibrido" checked> SOLAR + HÍBRIDO (R$)</label><input type="number" id="propPreco_hibrido" step="100"><p class="hint" id="propKit_hibrido" style="margin:4px 0 0;"></p><div class="prop-manual" style="display:none;margin-top:6px;"><input type="number" id="propCusto_hibrido" step="10" placeholder="Custo do kit (R$)"><input type="text" id="propInv_hibrido" placeholder="Inversor (ex.: 1× Deye 6K)" style="margin-top:6px;"></div></div>
-        <div><label><input type="checkbox" id="propUse_bateria" checked> SOLAR + HÍBRIDO + BATERIA (R$)</label><input type="number" id="propPreco_bateria" step="100"><p class="hint" id="propKit_bateria" style="margin:4px 0 0;"></p><div class="prop-manual" style="display:none;margin-top:6px;"><input type="number" id="propCusto_bateria" step="10" placeholder="Custo do kit (R$)"><input type="text" id="propInv_bateria" placeholder="Inversor (ex.: 1× Deye 6K)" style="margin-top:6px;"><input type="text" id="propBatTxt_bateria" placeholder="Bateria (ex.: 1× FoxESS 5,76 kWh)" style="margin-top:6px;"></div></div>
-      </div>
-      <div id="propModoB" style="display:none;">
-        <div class="form-row"><div><label>Modelo da bateria</label><input type="text" id="propBatModelo" placeholder="Ex: Deye 5,12 kWh"><div class="prop-manual" style="display:none;"><label style="margin-top:8px;">Inversor híbrido</label><input type="text" id="propBatInv" placeholder="Ex: 1× FoxESS H1 5.7K"></div></div><div><label>&nbsp;</label><p class="hint" id="propBatInfo" style="margin:10px 0 0;"></p></div></div>
-        <div class="form-row three">
-          <div><label><input type="checkbox" id="propUseB1" checked> Opção 1 · baterias</label><input type="number" id="propBatQ1" value="1" min="1"><div class="prop-manual" style="display:none;"><label style="margin-top:8px;">Custo do kit (R$)</label><input type="number" id="propBatC1" step="10"></div><label style="margin-top:8px;">Preço (R$)</label><input type="number" id="propBatP1" step="100"></div>
-          <div><label><input type="checkbox" id="propUseB2" checked> Opção 2 · baterias</label><input type="number" id="propBatQ2" value="2" min="1"><div class="prop-manual" style="display:none;"><label style="margin-top:8px;">Custo do kit (R$)</label><input type="number" id="propBatC2" step="10"></div><label style="margin-top:8px;">Preço (R$)</label><input type="number" id="propBatP2" step="100"></div>
-          <div><label><input type="checkbox" id="propUseB3" checked> Opção 3 · baterias</label><input type="number" id="propBatQ3" value="3" min="1"><div class="prop-manual" style="display:none;"><label style="margin-top:8px;">Custo do kit (R$)</label><input type="number" id="propBatC3" step="10"></div><label style="margin-top:8px;">Preço (R$)</label><input type="number" id="propBatP3" step="100"></div>
-        </div>
-      </div>
-      <div class="form-row">
-        <div><label>Pacote em destaque (Recomendado)</label><select id="propRec"></select></div>
-        <div><label>&nbsp;</label><p class="hint" style="margin:10px 0 0;">Desmarque uma opção para tirar da proposta.</p></div>
-      </div>
-      <div class="form-row three">
-        <div><label>Abrir a proposta com</label><select id="propDiag"><option value="12m">Gasto dos últimos 12 meses</option><option value="5p">Gasto dos últimos 5 anos (estimativa)</option><option value="10f">Gasto dos próximos 10 anos (projeção)</option></select></div>
-        <div><label>Validade (dias)</label><input type="number" id="propValidade" value="7" min="1"></div>
-        <div><label>Taxa do financiamento (% a.m.)</label><input type="number" id="propTaxa" value="1.69" step="0.01"></div>
-      </div>
-      <div class="form-actions"><button class="btn btn-primary" type="button" id="propGerar" style="width:100%; padding:14px; font-size:15px;">Gerar link da proposta</button></div>
-      <p class="hint" id="propStatus"></p>
-      <div id="propOut"></div>
-    </div>
-</div>
 
   <div class="section">
     <div class="section-head"><div class="section-title">Orçamentos salvos</div></div>
@@ -1042,7 +1027,7 @@
           <div class="quote-head" data-action="expand" data-id="${q.id}">
             <div class="quote-left">
               <div class="name">${escapeHtml(q.client)}<span class="status-badge ${STATUS_META[st].cls}">${STATUS_META[st].label}</span></div>
-              <div class="meta">${c.power.toFixed(2)} kWp · ${q.panelsQty} de ${q.panelWatt}W · ${q.invType==='micro'?'Micro':'String'} ${escapeHtml(q.invModel)}</div>
+              <div class="meta">${c.power.toFixed(2)} kWp · ${q.panelsQty} de ${q.panelWatt}W · ${q.invType==='micro'?'Micro':q.invType==='hibrido'?'Híbrido':'String'} ${escapeHtml(q.invModel||'')}</div>
             </div>
             <div class="quote-right">
               <div class="value">${fmtBRL(c.saleValue)}</div>
@@ -1072,7 +1057,8 @@
             <div class="quote-actions">
               <button class="btn btn-ghost btn-sm" data-action="edit" data-id="${q.id}">Editar</button>
               <button class="btn btn-ghost btn-sm" data-action="print" data-id="${q.id}">Gerar orçamento p/ cliente</button>
-              <button class="btn btn-primary btn-sm" data-action="proposta" data-id="${q.id}">Gerar proposta (3 cotações)</button>
+              <button class="btn btn-primary btn-sm" data-action="proposta" data-id="${q.id}">${q.propostaUrl?'Editar proposta':'Gerar proposta'}</button>
+              ${q.propostaUrl?`<a class="btn btn-ghost btn-sm" href="${escapeHtml(q.propostaUrl)}" target="_blank" rel="noopener">Abrir proposta</a>`:''}
               <button class="btn btn-danger btn-sm" data-action="delete" data-id="${q.id}">Excluir</button>
             </div>
           </div>
@@ -1115,7 +1101,7 @@
     document.getElementById('fStatus').value = 'espera';
     document.getElementById('fPanelsQty').value = '';
     document.getElementById('fLabor').value = '';
-    document.getElementById('fPanelWatt').value = 600;
+    document.getElementById('fPanelWatt').value = 650;
     document.getElementById('fInvType').value = 'micro';
     document.getElementById('fInvModel').value = '';
     document.getElementById('fSupplierA').value = '';
@@ -1133,6 +1119,7 @@
     document.getElementById('fMyPct').value = 40;
     document.getElementById('fPartnerPct').value = 60;
     document.getElementById('fPartnerName').value = 'Pai';
+    if(window.__limparProposta) window.__limparProposta();
     updatePreview();
   }
 
@@ -1170,6 +1157,7 @@
     document.getElementById('fPartnerPct').value = q.partnerPct;
     document.getElementById('fPartnerName').value = q.partnerName;
     document.getElementById('saveQuoteBtn').textContent = 'Atualizar orçamento';
+    if(window.__carregarProposta) window.__carregarProposta(q);
     updatePreview();
     formCard.scrollIntoView({behavior:'smooth', block:'start'});
   }
@@ -1198,7 +1186,8 @@
       split: document.getElementById('fSplit').checked,
       myPct: parseFloat(document.getElementById('fMyPct').value) || 0,
       partnerPct: parseFloat(document.getElementById('fPartnerPct').value) || 0,
-      partnerName: document.getElementById('fPartnerName').value.trim() || 'Sócio'
+      partnerName: document.getElementById('fPartnerName').value.trim() || 'Sócio',
+      proposta: window.__lerProposta ? window.__lerProposta() : null
     };
   }
 
@@ -1247,11 +1236,20 @@
     }
   }
 
-  document.getElementById('fPanelsQty').addEventListener('input', () => {
+  // Mão de obra automática: tabela por painéis (+ R$ 1.000 no híbrido)
+  function laborAuto(){
     const qty = parseInt(document.getElementById('fPanelsQty').value) || 0;
-    document.getElementById('fLabor').value = laborFor(qty).value;
+    return laborFor(qty).value + (document.getElementById('fInvType').value === 'hibrido' ? 1000 : 0);
+  }
+  document.getElementById('fPanelsQty').addEventListener('input', () => {
+    document.getElementById('fLabor').value = laborAuto();
     updatePreview();
   });
+  document.getElementById('fInvType').addEventListener('change', () => {
+    if(document.getElementById('fPanelsQty').value) document.getElementById('fLabor').value = laborAuto();
+    updatePreview();
+  });
+  window.__calcForm = () => calc(readFormData());
 
   ['fPanelWatt','fSupplierA','fSupplierB','fLabor','fInfra','fMarginTarget','fSaleManual','fMyPct','fPartnerPct'].forEach(id => {
     document.getElementById(id).addEventListener('input', updatePreview);
@@ -1275,23 +1273,30 @@
     radio.addEventListener('change', updatePreview);
   });
 
-  document.getElementById('saveQuoteBtn').addEventListener('click', async () => {
-    const data = readFormData();
+  // Salva o orçamento. manterAberto: continua editando o mesmo (usado ao gerar o link da proposta).
+  async function salvarOrcamento(extra, manterAberto){
+    const data = Object.assign(readFormData(), extra || {});
     const supplierValue = data.selectedSupplier === 'B' ? data.supplierB : data.supplierA;
     if(!data.client || !data.panelsQty || !supplierValue){
-      alert('Preencha ao menos cliente, número de painéis e o valor do fornecedor selecionado.');
-      return;
+      alert('Preencha ao menos cliente, número de painéis e o custo da importadora escolhida.');
+      return null;
     }
-    if(editingId){
-      data.id = editingId;
-      editingId = null;
-    } else {
-      data.id = uid();
-    }
+    const antigo = editingId ? quotes.find(x => x.id === editingId) : null;
+    if(antigo && antigo.propostaUrl && !data.propostaUrl){ data.propostaUrl = antigo.propostaUrl; data.propostaId = antigo.propostaId; }
+    data.id = editingId || uid();
     await saveQuote(data);
-    document.getElementById('saveQuoteBtn').textContent = 'Salvar orçamento';
-    formCard.classList.remove('open');
-  });
+    if(manterAberto){
+      editingId = data.id;
+      document.getElementById('saveQuoteBtn').textContent = 'Atualizar orçamento';
+    } else {
+      editingId = null;
+      document.getElementById('saveQuoteBtn').textContent = 'Salvar orçamento';
+      formCard.classList.remove('open');
+    }
+    return data.id;
+  }
+  window.__salvarOrcamento = salvarOrcamento;
+  document.getElementById('saveQuoteBtn').addEventListener('click', () => salvarOrcamento());
 
   const searchToggleBtn = document.getElementById('searchToggleBtn');
   const searchBox = document.getElementById('searchBox');
@@ -1331,9 +1336,7 @@
       e.stopPropagation();
       // Usa os dados do orçamento salvo (cliente, painéis, cidade, telhado) e dispara a cotação
       loadQuoteIntoForm(propostaTarget.dataset.id);
-      window.__propOrigem = 'lista';
-      formCard.classList.remove('open');
-      document.getElementById('gerarPropostaBtn').click();
+      setTimeout(() => document.getElementById('propCard').scrollIntoView({behavior:'smooth', block:'start'}), 300);
       return;
     }
     if(statusTarget){
@@ -1379,7 +1382,7 @@
       </div>
       <div class="pq-row"><span>Potência do sistema</span><span>${c.power.toFixed(2)} kWp</span></div>
       <div class="pq-row"><span>Painéis</span><span>${q.panelsQty} de ${q.panelWatt}W</span></div>
-      <div class="pq-row"><span>Inversor</span><span>${q.invType==='micro'?'Microinversor':'Inversor string'} — ${escapeHtml(q.invModel)}</span></div>
+      <div class="pq-row"><span>Inversor</span><span>${q.invType==='micro'?'Microinversor':q.invType==='hibrido'?'Inversor híbrido':'Inversor string'}${q.invModel?' — '+escapeHtml(q.invModel):''}</span></div>
       <div class="pq-total"><span>Valor total do projeto</span><span>${fmtBRL(c.saleValue)}</span></div>
     `;
     window.print();
@@ -1912,7 +1915,7 @@
     document.getElementById('cFirst').value = (q.client||'').split(' ')[0];
     const kwp = (q.panelsQty||0)*(q.panelWatt||0)/1000;
     document.getElementById('cKwp').value = kwp ? kwp.toFixed(2) : '';
-    document.getElementById('cInverter').value = [q.invType==='micro'?'Micro':'String', q.invModel].filter(Boolean).join(' · ');
+    document.getElementById('cInverter').value = [q.invType==='micro'?'Micro':q.invType==='hibrido'?'Híbrido':'String', q.invModel].filter(Boolean).join(' · ');
   });
   document.getElementById('cName').addEventListener('input', () => { const f = document.getElementById('cFirst'); if(!f.dataset.touched) f.value = txt('cName').split(' ')[0]; });
   document.getElementById('cFirst').addEventListener('input', e => e.target.dataset.touched = '1');
@@ -2508,14 +2511,55 @@
       inversores: invTxt ? [item(invTxt)] : [], baterias: batTxt ? [item(batTxt, batQ)] : []};
   }
   function primeiroModelo(d){
-    return $('fInvType').value === 'string' ? (d.niveis.entrada||[])[0] : (d.niveis.equilibrado||[])[0];
+    const t = $('fInvType').value;
+    if(t === 'hibrido'){ const b = kitsBateria(d); return b.find(k => qtdBat(k) === 1) || b[0]; }
+    return t === 'string' ? (d.niveis.entrada||[])[0] : (d.niveis.equilibrado||[])[0];
+  }
+  // custo da importadora escolhida para o 1º modelo
+  function custoImportadora(){
+    const d = window.__ultimaCotacao;
+    if(!manual()){ const k = d && primeiroModelo(d); return k ? k.total : 0; }
+    return parseFloat($('propImpCusto_'+imp()).value) || 0;
+  }
+  // margem e extras do formulário valem também para o preço das outras opções
+  function syncMargem(){
+    if($('fMarginTarget').value) $('cotMargem').value = $('fMarginTarget').value;
+    if($('fInfra').value !== '') $('cotExtras').value = $('fInfra').value;
+  }
+  // custo escolhido vira o custo do orçamento; o preço da 1ª opção é o preço de venda do orçamento
+  function aplicarCustoNoOrcamento(){
+    const c = custoImportadora();
+    $('pickA').checked = true;
+    $('fSupplierA').value = c ? Math.round(c*100)/100 : '';
+    $('fSupplierA').dispatchEvent(new Event('input'));
+    if(manual()){
+      const k1 = $('propModo').value === 'bateria' ? 'propBatC1' : 'propCusto_solar';
+      if(c && !$(k1).dataset.touched) $(k1).value = c;
+    }
+    precoOpcao1();
+  }
+  function precoOpcao1(){
+    const c = window.__calcForm ? window.__calcForm() : null;
+    if(!c || !c.saleValue) return;
+    const el = $('propModo').value === 'bateria' ? $('propBatP1') : $('propPreco_solar');
+    el.value = Math.ceil(c.saleValue/100)*100;
+  }
+  function sincronizarTipo(){
+    const t = $('fInvType').value;
+    $('propModo').value = t === 'hibrido' ? 'bateria' : 'solar';
+    if(t !== 'hibrido') $('propSolarTipo').value = t;
+    $('propModoTxt').textContent = t === 'hibrido'
+      ? 'Cliente procurou híbrido com bateria: 3 opções híbridas com 1, 2 e 3 baterias. A 1ª opção é o sistema deste orçamento.'
+      : 'Cliente procurou energia solar: SOLAR (' + (t === 'string' ? 'inversor string' : 'microinversor') + '), SOLAR + HÍBRIDO e SOLAR + HÍBRIDO + BATERIA. A 1ª opção é o sistema deste orçamento.';
+    trocarModo();
   }
   function atualizarImportadora(){
-    const d = window.__ultimaCotacao; if(!d) return;
+    syncMargem();
+    const d = window.__ultimaCotacao || {niveis:{}, kits:[]};
     const tipoTxt = $('fInvType').value === 'string' ? 'inversor string' : 'microinversor';
     $('propImpModelo').textContent = '1º modelo: ' + num(kwpForm()) + ' kWp com ' + tipoTxt + ' (do formulário).';
-    const kf = primeiroModelo(d);
-    $('propImpFortlev').textContent = kf ? ('Custo ' + brl(kf.total) + ' · venda ' + brl((venda(kf)||{}).venda||0)) : 'Sem kit desse tipo na Fortlev.';
+    const kf = window.__ultimaCotacao ? primeiroModelo(d) : null;
+    $('propImpFortlev').textContent = !window.__ultimaCotacao ? 'Clique em "Cotar nas importadoras".' : kf ? ('Custo ' + brl(kf.total) + ' · venda ' + brl((venda(kf)||{}).venda||0)) : 'Sem kit desse tipo na Fortlev.';
     ['avt','belenus'].forEach(x => {
       const c = parseFloat($('propImpCusto_'+x).value);
       const k = kitManual($('fInvType').value, c);
@@ -2527,6 +2571,7 @@
   }
   function precosManuais(){
     if(!manual()) return;
+    syncMargem();
     const tipoSolar = $('propSolarTipo').value;
     const ks = kitsCombo(window.__ultimaCotacao||{niveis:{},kits:[]});
     COMBOS.forEach(c => {
@@ -2539,11 +2584,13 @@
       const v = k ? (venda(k)||{}).venda : null;
       $('propBatP'+i).value = v ? Math.ceil(v/100)*100 : '';
     });
+    precoOpcao1();
   }
   function trocarImportadora(){
     atualizarImportadora();
     const d = window.__ultimaCotacao;
     if(manual()) precosManuais(); else if(d) precosSugeridos(d);
+    aplicarCustoNoOrcamento();
   }
 
   // Modo solar: SOLAR = string ou micro (vendedor escolhe); HÍBRIDO = híbrido sem bateria; BATERIA = híbrido com bateria mais barato
@@ -2569,12 +2616,12 @@
   function trocarModo(){
     const b = $('propModo').value === 'bateria';
     $('propModoA').style.display = b ? 'none' : '';
-    $('propSolarTipoBox').style.visibility = b ? 'hidden' : 'visible';
     $('propModoB').style.display = b ? '' : 'none';
     opcoesRec();
   }
   function precosSugeridos(d){
     if(manual()){ precosManuais(); return; }
+    syncMargem();
     const ks = kitsCombo(d);
     COMBOS.forEach(c => {
       const k = ks[c.key], el = $('propPreco_'+c.key), info = $('propKit_'+c.key);
@@ -2594,16 +2641,14 @@
       const v = k ? (venda(k)||{}).venda : null;
       if(v) $('propBatP'+i).value = Math.ceil(v/100)*100;
     });
+    precoOpcao1();
   }
   function prepararProposta(d){
-    $('propCard').style.display = 'block';
-    const e = (d.niveis.entrada||[])[0], m = (d.niveis.equilibrado||[])[0];
-    $('propSolarTipo').value = $('fInvType').value === 'string' ? 'string' : 'micro';
-    document.querySelector('input[name="propImp"][value="fortlev"]').checked = true;
-    trocarModo();
+    if(!document.querySelector('input[name="propImp"]:checked')) document.querySelector('input[name="propImp"][value="fortlev"]').checked = true;
+    sincronizarTipo();
     atualizarImportadora();
-    if(!$('propCidade').value) $('propCidade').value = String((d.entrada&&d.entrada.cidade)||$('cotCidade').value||'').replace(/\s*-\s*[A-Z]{2}$/,'');
     precosSugeridos(d);
+    aplicarCustoNoOrcamento();
   }
 
   function arquivoParaIA(file){
@@ -2634,54 +2679,65 @@
   }));
   ['propCusto_solar','propCusto_hibrido','propCusto_bateria','propInv_solar','propInv_hibrido','propInv_bateria','propBatTxt_bateria','propBatC1','propBatC2','propBatC3','propBatInv','propBatModelo'].forEach(id => $(id).addEventListener('input', precosManuais));
 
-  // Voltar: fecha o bloco da proposta e volta para onde o vendedor estava
-  $('propVoltar').addEventListener('click', () => {
-    $('propCard').style.display = 'none';
-    $('orcCotResultado').innerHTML = ''; $('propOut').innerHTML = ''; $('propStatus').textContent = ''; $('orcCotStatus').textContent = '';
-    const daLista = window.__propOrigem === 'lista';
-    window.__propOrigem = null;
-    if(daLista){
-      $('cancelFormBtn').click();
-      $('quotesList').scrollIntoView({behavior:'smooth', block:'start'});
-    } else {
-      $('formCard').classList.add('open');
-      $('formCard').scrollIntoView({behavior:'smooth', block:'start'});
-    }
-  });
-
-  // Gerador de orçamento: "Gerar proposta (3 cotações)" usa os dados do formulário, cota e abre o bloco da proposta
-  $('gerarPropostaBtn').addEventListener('click', async () => {
-    const btn = $('gerarPropostaBtn'), st = $('orcCotStatus');
-    const cliente = $('fClient').value.trim();
+  // Cotar nas importadoras: usa painéis, cidade e telhado do formulário
+  $('cotarImpBtn').addEventListener('click', async () => {
+    const btn = $('cotarImpBtn'), st = $('orcCotStatus');
     const qtd = parseFloat($('fPanelsQty').value), watt = parseFloat($('fPanelWatt').value);
     const kwp = qtd > 0 && watt > 0 ? qtd * watt / 1000 : 0;
-    if(!cliente || !kwp){ alert('Preencha o nome do cliente, o número de painéis e a potência de cada painel.'); return; }
-    const user = auth.currentUser; if(!user){ alert('Entre no sistema primeiro.'); return; }
-    if(window.__propOrigem !== 'lista') window.__propOrigem = 'form';
-    $('propCard').style.display = 'block';
-    $('propOut').innerHTML = ''; $('propStatus').textContent = '';
-    $('orcCotResultado').innerHTML = '';
-    $('propCard').scrollIntoView({behavior:'smooth', block:'start'});
-    if($('fMarginTarget') && $('fMarginTarget').value) $('cotMargem').value = $('fMarginTarget').value;
-    if($('fInfra') && $('fInfra').value !== '') $('cotExtras').value = $('fInfra').value;
+    if(!kwp){ st.textContent = 'Preencha o número de painéis e a potência.'; return; }
+    const user = auth.currentUser; if(!user){ st.textContent = 'Entre no sistema primeiro.'; return; }
+    syncMargem();
     $('cotKwp').value = String(Math.round(kwp*100)/100).replace('.', ',');
     $('cotCidade').value = $('fCidade').value; $('cotTelhado').value = $('fTelhado').value;
     btn.disabled = true;
-    st.textContent = 'Cotando ' + num(kwp) + ' kWp nas distribuidoras… pode levar até 1 minuto.';
+    st.textContent = 'Cotando ' + num(kwp) + ' kWp… pode levar até 1 minuto.';
     try{
       const token = await user.getIdToken();
       const resp = await fetch('/api/cotar', {method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+token}, body: JSON.stringify({kwp, telhado: $('fTelhado').value, cidade: $('fCidade').value})});
       const d = await resp.json();
       if(!d.ok) throw new Error(d.error || 'Erro na cotação');
       window.__ultimaCotacao = d;
-      render(d, 'orcCotResultado');
-      $('propNome').value = cliente;
-      $('propCidade').value = '';
       prepararProposta(d);
-      st.textContent = 'Cotações prontas. Escolha as opções da proposta abaixo.';
+      st.textContent = 'Cotação pronta.';
     }catch(err){ st.textContent = 'Não deu certo: ' + err.message; }
     finally{ btn.disabled = false; }
   });
+  $('fInvType').addEventListener('change', () => { sincronizarTipo(); trocarImportadora(); });
+  ['fMarginTarget','fInfra','fSaleManual','fLabor','fPanelsQty','fPanelWatt'].forEach(id => $(id).addEventListener('input', () => setTimeout(precoOpcao1, 0)));
+  ['propCusto_solar','propBatC1'].forEach(id => $(id).addEventListener('input', () => { $(id).dataset.touched = '1'; }));
+  document.querySelectorAll('input[name="saleMode"]').forEach(r => r.addEventListener('change', () => setTimeout(precoOpcao1, 0)));
+
+  // ---- guardar e recuperar os campos da proposta junto com o orçamento ----
+  const camposProposta = () => Array.from(document.querySelectorAll('#formCard [id^="prop"]')).filter(el => /^(INPUT|SELECT)$/.test(el.tagName) && el.type !== 'file' && el.type !== 'radio');
+  window.__lerProposta = () => {
+    const v = {};
+    camposProposta().forEach(el => { v[el.id] = el.type === 'checkbox' ? el.checked : el.value; });
+    v.__imp = imp();
+    return v;
+  };
+  window.__limparProposta = () => {
+    camposProposta().forEach(el => {
+      if(el.type === 'checkbox') el.checked = true;
+      else if(el.tagName === 'SELECT') el.selectedIndex = (el.id === 'propLig' ? 1 : 0);
+      else el.value = el.defaultValue || '';
+      delete el.dataset.touched;
+    });
+    document.querySelector('input[name="propImp"][value="fortlev"]').checked = true;
+    window.__ultimaCotacao = null;
+    $('propOut').innerHTML = ''; $('propStatus').textContent = ''; $('propLeitura').textContent = ''; $('orcCotStatus').textContent = '';
+    sincronizarTipo(); atualizarImportadora();
+  };
+  window.__carregarProposta = q => {
+    window.__limparProposta();
+    const v = q.proposta || {};
+    Object.keys(v).forEach(id => { const el = $(id); if(!el) return; if(el.type === 'checkbox') el.checked = !!v[id]; else el.value = v[id]; });
+    const r = document.querySelector(`input[name="propImp"][value="${v.__imp||'fortlev'}"]`); if(r) r.checked = true;
+    sincronizarTipo(); opcoesRec(); if(v.propRec) $('propRec').value = v.propRec;
+    atualizarImportadora();
+    if(q.propostaUrl) $('propOut').innerHTML = `<div class="prop-out"><div>Último link gerado:</div><div class="link">${esc(q.propostaUrl)}</div><div class="acts"><a class="btn btn-ghost" href="${esc(q.propostaUrl)}" target="_blank" rel="noopener">Abrir</a></div></div>`;
+  };
+  sincronizarTipo(); atualizarImportadora();
+
   $('propSolarTipo').addEventListener('change', () => { if(window.__ultimaCotacao) precosSugeridos(window.__ultimaCotacao); });
   [1,2,3].forEach(i => $('propBatQ'+i).addEventListener('input', () => { opcoesRec(); if(window.__ultimaCotacao) precosSugeridos(window.__ultimaCotacao); }));
 
@@ -2699,8 +2755,8 @@
       if(!resp.ok || !out || !out.ok) throw new Error((out&&out.error)||('Erro '+resp.status));
       const c = out.data || {};
       const avisos = [];
-      if(c.titular && !$('propNome').value) $('propNome').value = String(c.titular).toLowerCase().replace(/(^|\s)\S/g, t => t.toUpperCase());
-      if(c.cidade) $('propCidade').value = c.cidade;
+      if(c.titular && !$('fClient').value) $('fClient').value = String(c.titular).toLowerCase().replace(/(^|\s)\S/g, t => t.toUpperCase());
+      if(c.cidade) $('fCidade').value = c.cidade + (c.uf ? ' - ' + c.uf : '');
       if(['monofasico','bifasico','trifasico'].includes(c.tipo_ligacao)) $('propLig').value = c.tipo_ligacao;
       const tarifa = c.tarifa_total_com_tributos || ((c.tarifa_tusd_com_tributos||0) + (c.tarifa_te_com_tributos||0)) || null;
       if(tarifa) $('propTarifa').value = Math.round(tarifa*1000)/1000; else avisos.push('Tarifa não encontrada: preencha à mão.');
@@ -2731,8 +2787,8 @@
     const d = window.__ultimaCotacao;
     const user = auth.currentUser;
     if(!user){ st.textContent='Entre no sistema primeiro.'; return; }
-    if(!d){ st.textContent='Faça a cotação primeiro.'; return; }
-    const nome = $('propNome').value.trim();
+    if(!d && !manual()){ st.textContent='Clique em "Cotar nas importadoras" primeiro.'; return; }
+    const nome = $('fClient').value.trim();
     const tarifa = parseFloat($('propTarifa').value);
     const cons = MESES.map((_,i) => parseFloat($('propM'+i).value));
     const erros = [];
@@ -2760,6 +2816,7 @@
       }).filter(Boolean);
     } else if(modo === 'bateria'){
       const bats = kitsBateria(d);
+      const k1 = primeiroModelo(d);
       const base = bats[0] || (d.niveis.premium||[])[0];
       const modelo = $('propBatModelo').value.trim();
       if(!base) erros.push('kit híbrido na cotação');
@@ -2767,11 +2824,11 @@
       pacotes = base ? [1,2,3].map(i => {
         const q = parseInt($('propBatQ'+i).value,10), preco = parseFloat($('propBatP'+i).value);
         if(!$('propUseB'+i).checked || !(q > 0) || !(preco > 0)) return null;
-        const k = bats.find(x => qtdBat(x) === q) || base;
+        const k = (i === 1 && k1) || bats.find(x => qtdBat(x) === q) || base;
         return pacote('bat'+i, nomeBat(q), k, preco, q+'× '+modelo);
       }).filter(Boolean) : [];
     } else {
-      const ks = kitsCombo(d);
+      const ks = kitsCombo(d || {niveis:{}, kits:[]});
       pacotes = COMBOS.map(c => {
         const k = ks[c.key], preco = parseFloat($('propPreco_'+c.key).value);
         if(!$('propUse_'+c.key).checked || !k || !(preco > 0)) return null;
@@ -2785,7 +2842,7 @@
     const id = idAleatorio(20);
     const P = {
       v: 1, id, num: id.slice(0,6).toUpperCase(), criadoEm: new Date().toISOString(), validade: val.toISOString().slice(0,10),
-      cliente: {nome, primeiro: nome.split(/\s+/)[0], cidade: $('propCidade').value.trim()},
+      cliente: {nome, primeiro: nome.split(/\s+/)[0], cidade: $('fCidade').value.replace(/\s*-\s*[A-Z]{2}$/,'').trim()},
       ligacao: $('propLig').value, tarifa, cip: parseFloat($('propCip').value)||0, fioB: parseFloat($('propFioB').value)||0.29,
       consumo: cons, diag: $('propDiag').value, rec: pacotes.some(x => x.id === $('propRec').value) ? $('propRec').value : (pacotes[Math.min(1,pacotes.length-1)]||{}).id, modo,
       taxas: {fin: (parseFloat($('propTaxa').value)||1.69)/100, cartao: 0.0199},
@@ -2796,6 +2853,9 @@
     try{
       await db.collection('propostas').doc(id).set({json: JSON.stringify(P), uid: user.uid, cliente: nome, criadoEm: firebase.firestore.FieldValue.serverTimestamp()});
       const url = location.origin + '/proposta?id=' + id;
+      const p1 = pacotes[0];
+      if(p1 && !$('fInvModel').value) $('fInvModel').value = p1.inversor || '';
+      await window.__salvarOrcamento({propostaId: id, propostaUrl: url}, true);
       const msg = `Olá, ${P.cliente.primeiro}! Aqui está o seu estudo de energia solar da Solsempre: ${url}`;
       out.innerHTML = `<div class="prop-out"><div>Link da proposta de <strong>${esc(nome)}</strong>:</div><div class="link">${esc(url)}</div>
         <div class="acts"><a class="btn btn-primary" href="${esc(url)}" target="_blank" rel="noopener">Abrir</a>

@@ -157,7 +157,6 @@ async function cotarFortlev({ kwp, telhado, cidade }) {
 
 // ---------- Seleção dos 3 níveis ----------
 
-// Padrão Solsempre: painel Tier 1 de 590 a 720 W. Se não houver nenhum nessa faixa, aceita outras potências.
 // Marcas de inversor que a Solsempre evita em cada nível.
 const EVITAR = { string: /GROWATT/i };
 
@@ -165,8 +164,11 @@ function melhores(kits, tipo, n = 3) {
   const evitar = EVITAR[tipo];
   const base = kits.filter(k => k.tipo === tipo && k.modulo && k.modulo.tier1 && k.overload <= 50 && k.rsWp
     && !(evitar && (k.inversores || []).some(i => evitar.test(i.nome))));
-  const faixa = base.filter(k => k.modulo.watts >= 590 && k.modulo.watts <= 720);
-  return (faixa.length ? faixa : base).sort((a, b) => a.rsWp - b.rsWp).slice(0, n);
+  // Padrão Solsempre: painel acima de 600 W, com preferência pelo de 650 W.
+  const acima600 = base.filter(k => k.modulo.watts >= 600);
+  const de650 = acima600.filter(k => k.modulo.watts === 650);
+  const grupo = de650.length ? de650 : (acima600.length ? acima600 : base);
+  return grupo.slice().sort((a, b) => a.rsWp - b.rsWp).slice(0, n);
 }
 
 module.exports = async (req, res) => {
