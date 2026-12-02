@@ -477,7 +477,10 @@
 
   <div class="section" id="orcPropostaSec">
     <div class="form-card" id="propCard" style="display:none;">
-      <div class="form-card-title">Proposta para o cliente</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;">
+        <div class="form-card-title" style="margin:0;">Proposta para o cliente</div>
+        <button class="btn btn-ghost btn-sm" type="button" id="propVoltar">← Voltar</button>
+      </div>
       <p class="hint" id="orcCotStatus" style="margin:0 0 10px;"></p>
       <div id="orcCotResultado"></div>
       <p class="hint" style="margin:0 0 12px;">Marque as opções que vão na proposta, leia a conta de luz do cliente e gere o link para mandar no WhatsApp.</p>
@@ -1317,6 +1320,8 @@
       e.stopPropagation();
       // Usa os dados do orçamento salvo (cliente, painéis, cidade, telhado) e dispara a cotação
       loadQuoteIntoForm(propostaTarget.dataset.id);
+      window.__propOrigem = 'lista';
+      formCard.classList.remove('open');
       document.getElementById('gerarPropostaBtn').click();
       return;
     }
@@ -2544,6 +2549,21 @@
 
   $('propModo').addEventListener('change', trocarModo);
 
+  // Voltar: fecha o bloco da proposta e volta para onde o vendedor estava
+  $('propVoltar').addEventListener('click', () => {
+    $('propCard').style.display = 'none';
+    $('orcCotResultado').innerHTML = ''; $('propOut').innerHTML = ''; $('propStatus').textContent = ''; $('orcCotStatus').textContent = '';
+    const daLista = window.__propOrigem === 'lista';
+    window.__propOrigem = null;
+    if(daLista){
+      $('cancelFormBtn').click();
+      $('quotesList').scrollIntoView({behavior:'smooth', block:'start'});
+    } else {
+      $('formCard').classList.add('open');
+      $('formCard').scrollIntoView({behavior:'smooth', block:'start'});
+    }
+  });
+
   // Gerador de orçamento: "Gerar proposta (3 cotações)" usa os dados do formulário, cota e abre o bloco da proposta
   $('gerarPropostaBtn').addEventListener('click', async () => {
     const btn = $('gerarPropostaBtn'), st = $('orcCotStatus');
@@ -2552,6 +2572,7 @@
     const kwp = qtd > 0 && watt > 0 ? qtd * watt / 1000 : 0;
     if(!cliente || !kwp){ alert('Preencha o nome do cliente, o número de painéis e a potência de cada painel.'); return; }
     const user = auth.currentUser; if(!user){ alert('Entre no sistema primeiro.'); return; }
+    if(window.__propOrigem !== 'lista') window.__propOrigem = 'form';
     $('propCard').style.display = 'block';
     $('propOut').innerHTML = ''; $('propStatus').textContent = '';
     $('orcCotResultado').innerHTML = '';
