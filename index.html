@@ -518,13 +518,25 @@
       </div>
       <label>Consumo de cada mês (kWh)</label>
       <div class="prop-meses" id="propMeses"></div>
-      <div class="form-row three" style="margin-top:14px;">
+      <div class="form-row" style="margin-top:14px;">
+        <div><label>O cliente procurou</label><select id="propModo"><option value="solar">Energia solar (reduzir a conta)</option><option value="bateria">Sistema híbrido com bateria</option></select></div>
+        <div id="propSolarTipoBox"><label>O pacote SOLAR usa</label><select id="propSolarTipo"><option value="micro">Microinversor</option><option value="string">Inversor string</option></select></div>
+      </div>
+      <div id="propModoA" class="form-row three">
         <div><label>SOLAR (R$)</label><input type="number" id="propPreco_solar" step="100"><p class="hint" id="propKit_solar" style="margin:4px 0 0;"></p></div>
         <div><label>SOLAR + HÍBRIDO (R$)</label><input type="number" id="propPreco_hibrido" step="100"><p class="hint" id="propKit_hibrido" style="margin:4px 0 0;"></p></div>
         <div><label>SOLAR + HÍBRIDO + BATERIA (R$)</label><input type="number" id="propPreco_bateria" step="100"><p class="hint" id="propKit_bateria" style="margin:4px 0 0;"></p></div>
       </div>
+      <div id="propModoB" style="display:none;">
+        <div class="form-row"><div><label>Modelo da bateria</label><input type="text" id="propBatModelo" placeholder="Ex: Deye 5,12 kWh"></div><div><label>&nbsp;</label><p class="hint" id="propBatInfo" style="margin:10px 0 0;"></p></div></div>
+        <div class="form-row three">
+          <div><label>Opção 1 · baterias</label><input type="number" id="propBatQ1" value="1" min="1"><label style="margin-top:8px;">Preço (R$)</label><input type="number" id="propBatP1" step="100"></div>
+          <div><label>Opção 2 · baterias</label><input type="number" id="propBatQ2" value="2" min="1"><label style="margin-top:8px;">Preço (R$)</label><input type="number" id="propBatP2" step="100"></div>
+          <div><label>Opção 3 · baterias</label><input type="number" id="propBatQ3" value="3" min="1"><label style="margin-top:8px;">Preço (R$)</label><input type="number" id="propBatP3" step="100"></div>
+        </div>
+      </div>
       <div class="form-row">
-        <div><label>Pacote em destaque (Recomendado)</label><select id="propRec"><option value="solar">SOLAR</option><option value="hibrido">SOLAR + HÍBRIDO</option><option value="bateria">SOLAR + HÍBRIDO + BATERIA</option></select></div>
+        <div><label>Pacote em destaque (Recomendado)</label><select id="propRec"></select></div>
         <div><label>&nbsp;</label><p class="hint" style="margin:10px 0 0;">Deixe o preço em branco para tirar um pacote da proposta.</p></div>
       </div>
       <div class="form-row three">
@@ -2426,11 +2438,26 @@
     {key:'hibrido', nome:'SOLAR + HÍBRIDO'},
     {key:'bateria', nome:'SOLAR + HÍBRIDO + BATERIA'}
   ];
-  // SOLAR = o mais barato entre string e micro; HÍBRIDO = premium (sem bateria); BATERIA = híbrido com bateria mais barato
+  const qtdBat = k => (k.baterias||[]).reduce((a,b) => a + (b.qtd||0), 0);
+  const kitsBateria = d => (d.kits||[]).filter(k => k.tipo==='hibrido' && qtdBat(k) > 0 && k.modulo).sort((a,b) => a.total - b.total);
+  // Modo solar: SOLAR = string ou micro (vendedor escolhe); HÍBRIDO = híbrido sem bateria; BATERIA = híbrido com bateria mais barato
   function kitsCombo(d){
-    const cand = [(d.niveis.entrada||[])[0], (d.niveis.equilibrado||[])[0]].filter(Boolean).sort((a,b) => a.total - b.total);
-    const bats = (d.kits||[]).filter(k => k.tipo==='hibrido' && (k.baterias||[]).length && k.modulo).sort((a,b) => a.total - b.total);
-    return {solar: cand[0] || null, hibrido: (d.niveis.premium||[])[0] || null, bateria: bats[0] || null};
+    const k = $('propSolarTipo').value === 'string' ? (d.niveis.entrada||[])[0] : (d.niveis.equilibrado||[])[0];
+    return {solar: k || null, hibrido: (d.niveis.premium||[])[0] || null, bateria: kitsBateria(d)[0] || null};
+  }
+  const nomeBat = q => 'HÍBRIDO + ' + q + (q>1 ? ' BATERIAS' : ' BATERIA');
+  function opcoesRec(){
+    const modo = $('propModo').value, sel = $('propRec').value;
+    const ops = modo === 'bateria' ? [1,2,3].map(i => ['bat'+i, nomeBat(parseInt($('propBatQ'+i).value,10)||i)]) : COMBOS.map(c => [c.key, c.nome]);
+    $('propRec').innerHTML = ops.map(([v,t]) => `<option value="${v}">${esc(t)}</option>`).join('');
+    $('propRec').value = ops.some(o => o[0]===sel) ? sel : ops[Math.min(1, ops.length-1)][0];
+  }
+  function trocarModo(){
+    const b = $('propModo').value === 'bateria';
+    $('propModoA').style.display = b ? 'none' : '';
+    $('propSolarTipoBox').style.visibility = b ? 'hidden' : 'visible';
+    $('propModoB').style.display = b ? '' : 'none';
+    opcoesRec();
   }
   function precosSugeridos(d){
     const ks = kitsCombo(d);
@@ -2439,11 +2466,25 @@
       if(!k){ el.value=''; el.placeholder='sem kit'; info.textContent='Nenhum kit encontrado.'; return; }
       const v = (venda(k)||{}).venda;
       if(v) el.value = Math.ceil(v/100)*100;
-      info.textContent = (k.tipo==='micro'?'Microinversor':k.tipo==='string'?'Inversor string':'Híbrido') + ' · ' + k.distribuidora + ' · ' + num(k.kwp) + ' kWp';
+      info.textContent = (k.tipo==='micro'?'Microinversor':k.tipo==='string'?'Inversor string':'Híbrido') + ' · ' + k.distribuidora + ' · ' + num(k.kwp) + ' kWp' + (qtdBat(k) ? ' · ' + qtdBat(k) + ' bateria(s)' : '');
+    });
+    // Modo bateria: sugere preço quando a cotação tem kit com a mesma quantidade de baterias
+    const bats = kitsBateria(d);
+    const base = bats[0];
+    if(base && !$('propBatModelo').value) $('propBatModelo').value = curto(base.baterias[0].nome);
+    $('propBatInfo').textContent = bats.length ? 'Kits com bateria na cotação: ' + [...new Set(bats.map(qtdBat))].sort((a,b)=>a-b).map(q => q+' bateria(s)').join(', ') + '. Onde não houver kit, preencha o preço.' : 'A cotação não trouxe kit com bateria: preencha os preços.';
+    [1,2,3].forEach(i => {
+      const q = parseInt($('propBatQ'+i).value,10);
+      const k = bats.find(x => qtdBat(x) === q);
+      const v = k ? (venda(k)||{}).venda : null;
+      if(v) $('propBatP'+i).value = Math.ceil(v/100)*100;
     });
   }
   function prepararProposta(d){
     $('propCard').style.display = 'block';
+    const e = (d.niveis.entrada||[])[0], m = (d.niveis.equilibrado||[])[0];
+    $('propSolarTipo').value = (e && (!m || e.total < m.total)) ? 'string' : 'micro';
+    trocarModo();
     if(!$('propCidade').value) $('propCidade').value = String((d.entrada&&d.entrada.cidade)||$('cotCidade').value||'').replace(/\s*-\s*[A-Z]{2}$/,'');
     precosSugeridos(d);
   }
@@ -2468,6 +2509,10 @@
       img.src = url;
     });
   }
+
+  $('propModo').addEventListener('change', trocarModo);
+  $('propSolarTipo').addEventListener('change', () => { if(window.__ultimaCotacao) precosSugeridos(window.__ultimaCotacao); });
+  [1,2,3].forEach(i => $('propBatQ'+i).addEventListener('input', () => { opcoesRec(); if(window.__ultimaCotacao) precosSugeridos(window.__ultimaCotacao); }));
 
   $('propConta').addEventListener('change', async e => {
     const file = e.target.files[0]; e.target.value = '';
@@ -2523,19 +2568,36 @@
     if(!nome) erros.push('nome do cliente');
     if(!(tarifa > 0.2 && tarifa < 3)) erros.push('tarifa (entre 0,20 e 3,00 R$/kWh)');
     if(cons.some(v => !(v >= 0))) erros.push('consumo dos 12 meses');
-    const ks = kitsCombo(d);
-    const pacotes = COMBOS.map(c => {
-      const k = ks[c.key];
-      const preco = parseFloat($('propPreco_'+c.key).value);
-      if(!k || !(preco > 0)) return null;
+    const pacote = (id, nome, k, preco, bateria) => {
       const qtd = k.modulo ? k.modulo.qtd : 0;
       return {
-        id: c.key, nome: c.nome, tipo: k.tipo, kwp: k.kwp, preco: Math.round(preco),
-        bateria: (k.baterias||[]).map(b => b.qtd+'× '+curto(b.nome)).join(' + '),
+        id, nome, tipo: k.tipo, kwp: k.kwp, preco: Math.round(preco), bateria: bateria || '',
         modulo: k.modulo ? {qtd, watt: qtd ? Math.round(k.kwp*1000/qtd) : null, nome: curto(k.modulo.nome), tier1: !!k.modulo.tier1} : null,
         inversor: (k.inversores||[]).map(i => i.qtd+'× '+curto(i.nome)).join(' + ')
       };
-    }).filter(Boolean);
+    };
+    const modo = $('propModo').value;
+    let pacotes;
+    if(modo === 'bateria'){
+      const bats = kitsBateria(d);
+      const base = bats[0] || (d.niveis.premium||[])[0];
+      const modelo = $('propBatModelo').value.trim();
+      if(!base) erros.push('kit híbrido na cotação');
+      if(!modelo) erros.push('modelo da bateria');
+      pacotes = base ? [1,2,3].map(i => {
+        const q = parseInt($('propBatQ'+i).value,10), preco = parseFloat($('propBatP'+i).value);
+        if(!(q > 0) || !(preco > 0)) return null;
+        const k = bats.find(x => qtdBat(x) === q) || base;
+        return pacote('bat'+i, nomeBat(q), k, preco, q+'× '+modelo);
+      }).filter(Boolean) : [];
+    } else {
+      const ks = kitsCombo(d);
+      pacotes = COMBOS.map(c => {
+        const k = ks[c.key], preco = parseFloat($('propPreco_'+c.key).value);
+        if(!k || !(preco > 0)) return null;
+        return pacote(c.key, c.nome, k, preco, (k.baterias||[]).map(b => b.qtd+'× '+curto(b.nome)).join(' + '));
+      }).filter(Boolean);
+    }
     if(!pacotes.length) erros.push('pelo menos um pacote com preço');
     if(erros.length){ st.textContent = 'Falta preencher: ' + erros.join(', ') + '.'; return; }
     const dias = Math.max(1, parseInt($('propValidade').value,10) || 7);
@@ -2545,7 +2607,7 @@
       v: 1, id, num: id.slice(0,6).toUpperCase(), criadoEm: new Date().toISOString(), validade: val.toISOString().slice(0,10),
       cliente: {nome, primeiro: nome.split(/\s+/)[0], cidade: $('propCidade').value.trim()},
       ligacao: $('propLig').value, tarifa, cip: parseFloat($('propCip').value)||0, fioB: parseFloat($('propFioB').value)||0.29,
-      consumo: cons, diag: $('propDiag').value, rec: $('propRec').value,
+      consumo: cons, diag: $('propDiag').value, rec: $('propRec').value, modo,
       taxas: {fin: (parseFloat($('propTaxa').value)||1.69)/100, cartao: 0.0199},
       vendedor: {nome: 'José', whats: '5511987670546'},
       pacotes

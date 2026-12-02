@@ -261,7 +261,7 @@ footer img{height:40px;width:auto;margin:0 auto 12px}
 <section class="sec c" id="pacotes" style="padding-top:24px">
   <div class="in">
     <h2 class="h2">Escolha o seu projeto<span class="dot">.</span></h2>
-    <p class="sub">A mesma geração solar. Muda o quanto a sua casa fica protegida quando falta luz.</p>
+    <p class="sub" id="pkSub">A mesma geração solar. Muda o quanto a sua casa fica protegida quando falta luz.</p>
     <div class="swipe"><b>→</b>Deslize para comparar opções</div>
     <div class="track" id="pkTrack" style="text-align:left;padding-top:34px"></div>
     <div class="arrows" id="pkArrows" style="justify-content:center"><button data-t="pkTrack" data-d="-1" aria-label="Pacote anterior">←</button><button data-t="pkTrack" data-d="1" aria-label="Próximo pacote">→</button></div>
@@ -335,10 +335,12 @@ const INFO={
  bateria:{itens:['Energia mesmo quando falta luz','Usa à noite a energia guardada do sol'],box:'Bateria inclusa e instalada'}
 };
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const PK=P.pacotes.map(p=>{const i=INFO[p.id]||INFO.solar,v=INV[p.tipo]||INV.string;return {id:String(p.id),nome:esc(p.nome),preco:+p.preco,kwp:+p.kwp,rec:p.id===P.rec,itens:i.itens,box:i.box,inv:v[0],invDet:p.inversor||'',gInv:v[1],mod:p.modulo,bat:p.bateria||''}});
+INFO.bat={itens:['Energia mesmo quando falta luz','Usa à noite a energia guardada do sol'],box:'Baterias inclusas e instaladas'};
+const PK=P.pacotes.map(p=>{const i=INFO[p.id]||(String(p.id).startsWith('bat')?INFO.bat:INFO.solar),v=INV[p.tipo]||INV.string;return {id:String(p.id),nome:esc(p.nome),preco:+p.preco,kwp:+p.kwp,rec:p.id===P.rec,itens:i.itens,box:i.box,inv:v[0],invDet:p.inversor||'',gInv:v[1],mod:p.modulo,bat:p.bateria||''}});
 if(!PK.some(p=>p.rec)&&PK.length)PK[Math.floor((PK.length-1)/2)].rec=true;
 const GAR=['Garantia dos módulos: 30 anos','Projeto e homologação inclusos','Estrutura em alumínio','Monitoramento pelo app','Acompanhamento pós-venda'];
 const REF=PK.find(p=>p.rec);
+if(P.modo==='bateria')document.getElementById('pkSub').textContent='A mesma geração solar. Muda quanta energia fica guardada para quando faltar luz.';
 let sel=REF.id,reaj=0.04,modo='vista',diag=['12m','5p','10f'].includes(P.diag)?P.diag:'12m';
 const cur=()=>PK.find(p=>p.id===sel);
 const fioPct=y=>{const a=C.ano0+y;return a<=2027?0.75:a===2028?0.9:1};
