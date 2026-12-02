@@ -359,6 +359,20 @@
             <option value="perdido">Não vendido</option>
           </select>
         </div>
+        <div><label>Cidade de entrega</label><input type="text" id="fCidade" value="Itu - SP" placeholder="Ex: Sorocaba - SP"></div>
+      </div>
+      <div class="form-row">
+        <div><label>Tipo de telhado</label><select id="fTelhado">
+          <option value="ceramico">Cerâmico</option>
+          <option value="fibrocimento_madeira">Fibrocimento (madeira)</option>
+          <option value="fibrocimento_metal">Fibrocimento (metal)</option>
+          <option value="metalico_minitrilho">Metálico (mini trilho)</option>
+          <option value="metalico_perfil">Metálico (perfil contínuo)</option>
+          <option value="zipado">Zipado</option>
+          <option value="shingle">Shingle</option>
+          <option value="laje">Laje</option>
+          <option value="solo_metalico">Solo</option>
+        </select></div>
         <div></div>
       </div>
 
@@ -456,9 +470,65 @@
       <div class="form-actions">
         <button class="btn btn-ghost" id="cancelFormBtn" type="button">Cancelar</button>
         <button class="btn btn-primary" id="saveQuoteBtn" type="button">Salvar orçamento</button>
+        <button class="btn btn-primary" id="gerarPropostaBtn" type="button">Gerar proposta (3 cotações)</button>
       </div>
     </div>
   </div>
+
+  <div class="section" id="orcPropostaSec">
+    <div class="form-card" id="propCard" style="display:none;">
+      <div class="form-card-title">Proposta para o cliente</div>
+      <p class="hint" id="orcCotStatus" style="margin:0 0 10px;"></p>
+      <div id="orcCotResultado"></div>
+      <p class="hint" style="margin:0 0 12px;">Marque as opções que vão na proposta, leia a conta de luz do cliente e gere o link para mandar no WhatsApp.</p>
+      <div class="form-actions" style="justify-content:flex-start;margin:0 0 6px;">
+        <label class="btn btn-ghost prop-upload" for="propConta">📄 Ler conta de luz do cliente</label>
+        <input type="file" id="propConta" accept="image/*,application/pdf" hidden>
+      </div>
+      <p class="hint" id="propLeitura" style="margin:0 0 12px;"></p>
+      <div class="form-row three">
+        <div><label>Nome do cliente</label><input type="text" id="propNome" placeholder="Ex: Marina Alves"></div>
+        <div><label>Cidade</label><input type="text" id="propCidade" placeholder="Ex: Itu"></div>
+        <div><label>Ligação</label><select id="propLig"><option value="monofasico">Monofásica</option><option value="bifasico" selected>Bifásica</option><option value="trifasico">Trifásica</option></select></div>
+      </div>
+      <div class="form-row three">
+        <div><label>Tarifa com impostos (R$/kWh)</label><input type="number" id="propTarifa" step="0.01" placeholder="Ex: 0,95"></div>
+        <div><label>Iluminação pública (R$)</label><input type="number" id="propCip" step="1" value="25"></div>
+        <div><label>Fio B (R$/kWh)</label><input type="number" id="propFioB" step="0.01" value="0.29"></div>
+      </div>
+      <label>Consumo de cada mês (kWh)</label>
+      <div class="prop-meses" id="propMeses"></div>
+      <div class="form-row" style="margin-top:14px;">
+        <div><label>O cliente procurou</label><select id="propModo"><option value="solar">Energia solar (reduzir a conta)</option><option value="bateria">Sistema híbrido com bateria</option></select></div>
+        <div id="propSolarTipoBox"><label>O pacote SOLAR usa</label><select id="propSolarTipo"><option value="micro">Microinversor</option><option value="string">Inversor string</option></select></div>
+      </div>
+      <div id="propModoA" class="form-row three">
+        <div><label><input type="checkbox" id="propUse_solar" checked> SOLAR (R$)</label><input type="number" id="propPreco_solar" step="100"><p class="hint" id="propKit_solar" style="margin:4px 0 0;"></p></div>
+        <div><label><input type="checkbox" id="propUse_hibrido" checked> SOLAR + HÍBRIDO (R$)</label><input type="number" id="propPreco_hibrido" step="100"><p class="hint" id="propKit_hibrido" style="margin:4px 0 0;"></p></div>
+        <div><label><input type="checkbox" id="propUse_bateria" checked> SOLAR + HÍBRIDO + BATERIA (R$)</label><input type="number" id="propPreco_bateria" step="100"><p class="hint" id="propKit_bateria" style="margin:4px 0 0;"></p></div>
+      </div>
+      <div id="propModoB" style="display:none;">
+        <div class="form-row"><div><label>Modelo da bateria</label><input type="text" id="propBatModelo" placeholder="Ex: Deye 5,12 kWh"></div><div><label>&nbsp;</label><p class="hint" id="propBatInfo" style="margin:10px 0 0;"></p></div></div>
+        <div class="form-row three">
+          <div><label><input type="checkbox" id="propUseB1" checked> Opção 1 · baterias</label><input type="number" id="propBatQ1" value="1" min="1"><label style="margin-top:8px;">Preço (R$)</label><input type="number" id="propBatP1" step="100"></div>
+          <div><label><input type="checkbox" id="propUseB2" checked> Opção 2 · baterias</label><input type="number" id="propBatQ2" value="2" min="1"><label style="margin-top:8px;">Preço (R$)</label><input type="number" id="propBatP2" step="100"></div>
+          <div><label><input type="checkbox" id="propUseB3" checked> Opção 3 · baterias</label><input type="number" id="propBatQ3" value="3" min="1"><label style="margin-top:8px;">Preço (R$)</label><input type="number" id="propBatP3" step="100"></div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div><label>Pacote em destaque (Recomendado)</label><select id="propRec"></select></div>
+        <div><label>&nbsp;</label><p class="hint" style="margin:10px 0 0;">Desmarque uma opção para tirar da proposta.</p></div>
+      </div>
+      <div class="form-row three">
+        <div><label>Abrir a proposta com</label><select id="propDiag"><option value="12m">Gasto dos últimos 12 meses</option><option value="5p">Gasto dos últimos 5 anos (estimativa)</option><option value="10f">Gasto dos próximos 10 anos (projeção)</option></select></div>
+        <div><label>Validade (dias)</label><input type="number" id="propValidade" value="7" min="1"></div>
+        <div><label>Taxa do financiamento (% a.m.)</label><input type="number" id="propTaxa" value="1.69" step="0.01"></div>
+      </div>
+      <div class="form-actions"><button class="btn btn-primary" type="button" id="propGerar" style="width:100%; padding:14px; font-size:15px;">Gerar link da proposta</button></div>
+      <p class="hint" id="propStatus"></p>
+      <div id="propOut"></div>
+    </div>
+</div>
 
   <div class="section">
     <div class="section-head"><div class="section-title">Orçamentos salvos</div></div>
@@ -498,56 +568,6 @@
       <p class="hint" id="cotStatus">Busca automática na Fortlev. A Belenus entra na próxima etapa. A AVT vem pelo favorito "Cotar AVT".</p>
     </div>
     <div id="cotResultado"></div>
-    <div class="form-card" id="propCard" style="display:none;">
-      <div class="form-card-title">Proposta para o cliente</div>
-      <p class="hint" style="margin:0 0 12px;">Gera um link com os 3 pacotes desta cotação, para mandar no WhatsApp. Leia a conta de luz do cliente para preencher o consumo sozinho.</p>
-      <div class="form-actions" style="justify-content:flex-start;margin:0 0 6px;">
-        <label class="btn btn-ghost prop-upload" for="propConta">📄 Ler conta de luz do cliente</label>
-        <input type="file" id="propConta" accept="image/*,application/pdf" hidden>
-      </div>
-      <p class="hint" id="propLeitura" style="margin:0 0 12px;"></p>
-      <div class="form-row three">
-        <div><label>Nome do cliente</label><input type="text" id="propNome" placeholder="Ex: Marina Alves"></div>
-        <div><label>Cidade</label><input type="text" id="propCidade" placeholder="Ex: Itu"></div>
-        <div><label>Ligação</label><select id="propLig"><option value="monofasico">Monofásica</option><option value="bifasico" selected>Bifásica</option><option value="trifasico">Trifásica</option></select></div>
-      </div>
-      <div class="form-row three">
-        <div><label>Tarifa com impostos (R$/kWh)</label><input type="number" id="propTarifa" step="0.01" placeholder="Ex: 0,95"></div>
-        <div><label>Iluminação pública (R$)</label><input type="number" id="propCip" step="1" value="25"></div>
-        <div><label>Fio B (R$/kWh)</label><input type="number" id="propFioB" step="0.01" value="0.29"></div>
-      </div>
-      <label>Consumo de cada mês (kWh)</label>
-      <div class="prop-meses" id="propMeses"></div>
-      <div class="form-row" style="margin-top:14px;">
-        <div><label>O cliente procurou</label><select id="propModo"><option value="solar">Energia solar (reduzir a conta)</option><option value="bateria">Sistema híbrido com bateria</option></select></div>
-        <div id="propSolarTipoBox"><label>O pacote SOLAR usa</label><select id="propSolarTipo"><option value="micro">Microinversor</option><option value="string">Inversor string</option></select></div>
-      </div>
-      <div id="propModoA" class="form-row three">
-        <div><label>SOLAR (R$)</label><input type="number" id="propPreco_solar" step="100"><p class="hint" id="propKit_solar" style="margin:4px 0 0;"></p></div>
-        <div><label>SOLAR + HÍBRIDO (R$)</label><input type="number" id="propPreco_hibrido" step="100"><p class="hint" id="propKit_hibrido" style="margin:4px 0 0;"></p></div>
-        <div><label>SOLAR + HÍBRIDO + BATERIA (R$)</label><input type="number" id="propPreco_bateria" step="100"><p class="hint" id="propKit_bateria" style="margin:4px 0 0;"></p></div>
-      </div>
-      <div id="propModoB" style="display:none;">
-        <div class="form-row"><div><label>Modelo da bateria</label><input type="text" id="propBatModelo" placeholder="Ex: Deye 5,12 kWh"></div><div><label>&nbsp;</label><p class="hint" id="propBatInfo" style="margin:10px 0 0;"></p></div></div>
-        <div class="form-row three">
-          <div><label>Opção 1 · baterias</label><input type="number" id="propBatQ1" value="1" min="1"><label style="margin-top:8px;">Preço (R$)</label><input type="number" id="propBatP1" step="100"></div>
-          <div><label>Opção 2 · baterias</label><input type="number" id="propBatQ2" value="2" min="1"><label style="margin-top:8px;">Preço (R$)</label><input type="number" id="propBatP2" step="100"></div>
-          <div><label>Opção 3 · baterias</label><input type="number" id="propBatQ3" value="3" min="1"><label style="margin-top:8px;">Preço (R$)</label><input type="number" id="propBatP3" step="100"></div>
-        </div>
-      </div>
-      <div class="form-row">
-        <div><label>Pacote em destaque (Recomendado)</label><select id="propRec"></select></div>
-        <div><label>&nbsp;</label><p class="hint" style="margin:10px 0 0;">Deixe o preço em branco para tirar um pacote da proposta.</p></div>
-      </div>
-      <div class="form-row three">
-        <div><label>Abrir a proposta com</label><select id="propDiag"><option value="12m">Gasto dos últimos 12 meses</option><option value="5p">Gasto dos últimos 5 anos (estimativa)</option><option value="10f">Gasto dos próximos 10 anos (projeção)</option></select></div>
-        <div><label>Validade (dias)</label><input type="number" id="propValidade" value="7" min="1"></div>
-        <div><label>Taxa do financiamento (% a.m.)</label><input type="number" id="propTaxa" value="1.69" step="0.01"></div>
-      </div>
-      <div class="form-actions"><button class="btn btn-primary" type="button" id="propGerar" style="width:100%; padding:14px; font-size:15px;">Gerar link da proposta</button></div>
-      <p class="hint" id="propStatus"></p>
-      <div id="propOut"></div>
-    </div>
   </div>
 
   <div id="tabPos" style="display:none;">
@@ -2389,8 +2409,8 @@
       <div class="meta">${esc(k.distribuidora)} · ${num(k.kwp)} kWp · overload ${num(k.overload,0)}%</div></div>`;
   }
 
-  function render(d){
-    const out = document.getElementById('cotResultado');
+  function render(d, outId){
+    const out = document.getElementById(outId || 'cotResultado');
     const fontes = Object.entries(d.fontes||{}).map(([n,f]) => `<span class="cot-chip ${f.ok?'ok':'off'}" title="${esc(f.ok?'':f.erro)}">${esc(n.toUpperCase())} · ${f.ok ? esc(f.total+' kits') : (n==='avt'?'via favorito':'em breve')}</span>`).join('');
     const cards = NIVEIS.map(n => cartao(n, (d.niveis[n.key]||[])[0])).join('');
     const alts = NIVEIS.map(n => {
@@ -2420,7 +2440,6 @@
       if(!d.ok) throw new Error(d.error || 'Erro na cotação');
       window.__ultimaCotacao = d;
       render(d);
-      prepararProposta(d);
       st.textContent = 'Cotação pronta. Preços de distribuidora mudam com frequência.';
     }catch(e){ st.textContent = 'Não deu certo: ' + e.message; }
     finally{ btn.disabled = false; }
@@ -2511,6 +2530,39 @@
   }
 
   $('propModo').addEventListener('change', trocarModo);
+
+  // Gerador de orçamento: "Gerar proposta (3 cotações)" usa os dados do formulário, cota e abre o bloco da proposta
+  $('gerarPropostaBtn').addEventListener('click', async () => {
+    const btn = $('gerarPropostaBtn'), st = $('orcCotStatus');
+    const cliente = $('fClient').value.trim();
+    const qtd = parseFloat($('fPanelsQty').value), watt = parseFloat($('fPanelWatt').value);
+    const kwp = qtd > 0 && watt > 0 ? qtd * watt / 1000 : 0;
+    if(!cliente || !kwp){ alert('Preencha o nome do cliente, o número de painéis e a potência de cada painel.'); return; }
+    const user = auth.currentUser; if(!user){ alert('Entre no sistema primeiro.'); return; }
+    $('propCard').style.display = 'block';
+    $('propOut').innerHTML = ''; $('propStatus').textContent = '';
+    $('orcCotResultado').innerHTML = '';
+    $('propCard').scrollIntoView({behavior:'smooth', block:'start'});
+    if($('fMarginTarget') && $('fMarginTarget').value) $('cotMargem').value = $('fMarginTarget').value;
+    if($('fInfra') && $('fInfra').value !== '') $('cotExtras').value = $('fInfra').value;
+    $('cotKwp').value = String(Math.round(kwp*100)/100).replace('.', ',');
+    $('cotCidade').value = $('fCidade').value; $('cotTelhado').value = $('fTelhado').value;
+    btn.disabled = true;
+    st.textContent = 'Cotando ' + num(kwp) + ' kWp nas distribuidoras… pode levar até 1 minuto.';
+    try{
+      const token = await user.getIdToken();
+      const resp = await fetch('/api/cotar', {method:'POST', headers:{'Content-Type':'application/json','Authorization':'Bearer '+token}, body: JSON.stringify({kwp, telhado: $('fTelhado').value, cidade: $('fCidade').value})});
+      const d = await resp.json();
+      if(!d.ok) throw new Error(d.error || 'Erro na cotação');
+      window.__ultimaCotacao = d;
+      render(d, 'orcCotResultado');
+      $('propNome').value = cliente;
+      $('propCidade').value = '';
+      prepararProposta(d);
+      st.textContent = 'Cotações prontas. Escolha as opções da proposta abaixo.';
+    }catch(err){ st.textContent = 'Não deu certo: ' + err.message; }
+    finally{ btn.disabled = false; }
+  });
   $('propSolarTipo').addEventListener('change', () => { if(window.__ultimaCotacao) precosSugeridos(window.__ultimaCotacao); });
   [1,2,3].forEach(i => $('propBatQ'+i).addEventListener('input', () => { opcoesRec(); if(window.__ultimaCotacao) precosSugeridos(window.__ultimaCotacao); }));
 
@@ -2586,7 +2638,7 @@
       if(!modelo) erros.push('modelo da bateria');
       pacotes = base ? [1,2,3].map(i => {
         const q = parseInt($('propBatQ'+i).value,10), preco = parseFloat($('propBatP'+i).value);
-        if(!(q > 0) || !(preco > 0)) return null;
+        if(!$('propUseB'+i).checked || !(q > 0) || !(preco > 0)) return null;
         const k = bats.find(x => qtdBat(x) === q) || base;
         return pacote('bat'+i, nomeBat(q), k, preco, q+'× '+modelo);
       }).filter(Boolean) : [];
@@ -2594,7 +2646,7 @@
       const ks = kitsCombo(d);
       pacotes = COMBOS.map(c => {
         const k = ks[c.key], preco = parseFloat($('propPreco_'+c.key).value);
-        if(!k || !(preco > 0)) return null;
+        if(!$('propUse_'+c.key).checked || !k || !(preco > 0)) return null;
         return pacote(c.key, c.nome, k, preco, (k.baterias||[]).map(b => b.qtd+'× '+curto(b.nome)).join(' + '));
       }).filter(Boolean);
     }
@@ -2607,7 +2659,7 @@
       v: 1, id, num: id.slice(0,6).toUpperCase(), criadoEm: new Date().toISOString(), validade: val.toISOString().slice(0,10),
       cliente: {nome, primeiro: nome.split(/\s+/)[0], cidade: $('propCidade').value.trim()},
       ligacao: $('propLig').value, tarifa, cip: parseFloat($('propCip').value)||0, fioB: parseFloat($('propFioB').value)||0.29,
-      consumo: cons, diag: $('propDiag').value, rec: $('propRec').value, modo,
+      consumo: cons, diag: $('propDiag').value, rec: pacotes.some(x => x.id === $('propRec').value) ? $('propRec').value : (pacotes[Math.min(1,pacotes.length-1)]||{}).id, modo,
       taxas: {fin: (parseFloat($('propTaxa').value)||1.69)/100, cartao: 0.0199},
       vendedor: {nome: 'José', whats: '5511987670546'},
       pacotes
